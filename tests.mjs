@@ -217,6 +217,85 @@ test('dailyLeft: per day until end of period, rounded down to whole money', () =
   eq(C.dailyLeft(2100000, '2026-12-20', p.end), { days: 21, perDay: 100000 });
 });
 
+test('nextPayday: salary and advance, short months, payday itself', () => {
+  eq(C.nextPayday('2026-12-05', [10, 25]), { date: '2026-12-10', i: 0 });
+  eq(C.nextPayday('2026-12-10', [10, 25]), { date: '2026-12-25', i: 1 }); // в день зарплаты деньги уже пришли
+  eq(C.nextPayday('2026-12-26', [10, 25]), { date: '2027-01-10', i: 0 });
+  eq(C.nextPayday('2026-12-26', [10]), { date: '2027-01-10', i: 0 });
+  eq(C.nextPayday('2026-12-26', [10, 0]), { date: '2027-01-10', i: 0 });  // 0 — аванса нет
+  // 31-е в феврале — последний день
+  eq(C.nextPayday('2026-02-20', [31, 15]), { date: '2026-02-28', i: 0 });
+  eq(C.nextPayday('2026-02-28', [31, 15]), { date: '2026-03-15', i: 1 });
+  eq(C.nextPayday('2026-12-31', [1]), { date: '2027-01-01', i: 0 });
+  // аванс и зарплата в один день — одна выплата
+  eq(C.nextPayday('2026-12-05', [10, 10]), { date: '2026-12-10', i: 0 });
+});
+
+const rent = { id: 'r1', name: 'Аренда', amount: 3500000, type: 'expense', period: 'month', startDate: '2026-01-15', skips: [], updatedAt: 1 };
+const salaryR = { id: 'r2', name: 'ЗП', amount: 9000000, type: 'income', period: 'month', startDate: '2026-01-12', skips: [], updatedAt: 1 };
+const subR = { id: 'r3', name: 'Музыка', amount: 29900, type: 'expense', period: 'month', startDate: '2026-01-02', skips: [], updatedAt: 1 };
+
+test('upcomingRecurring: unpaid expenses until a date, overdue included, income and paid excluded', () => {
+  const u = C.upcomingRecurring([rent, salaryR, subR], [], '2026-12-05', '2026-12-24');
+  eq(u.items.map(x => [x.r.id, x.date]), [['r3', '2026-12-02'], ['r1', '2026-12-15']]);
+  assert.equal(u.total, 3529900);
+  const paid = [{ id: 't', type: 'expense', amount: 3500000, date: '2026-12-05', recurringId: 'r1', recurringDate: '2026-12-15', updatedAt: 1 }];
+  assert.equal(C.upcomingRecurring([rent], paid, '2026-12-05', '2026-12-24').total, 0);
+  assert.equal(C.upcomingRecurring([Object.assign({}, rent, { skips: ['2026-12-15'] })], [], '2026-12-05', '2026-12-24').total, 0);
+  assert.equal(C.upcomingRecurring([Object.assign({}, rent, { paused: true })], [], '2026-12-05', '2026-12-24').total, 0);
+  assert.equal(C.upcomingRecurring([rent], [], '2026-12-05', '2026-12-14').total, 0); // аренда после выплаты
+  assert.equal(C.upcomingRecurring([rent], [], '2026-12-15', '2026-12-15').total, 3500000);
+});
+
+test('frequentPicks: repeated category+amount over last 60 days, most frequent first', () => {
+  const tx = (id, date, cat, amount, extra) => Object.assign({ id, type: 'expense', date, categoryId: cat, amount, updatedAt: 1, createdAt: Date.parse(date) }, extra);
+  const list = [
+    tx('a', '2026-12-01', 'c-cafe', 25000), tx('b', '2026-12-03', 'c-cafe', 25000), tx('c', '2026-12-04', 'c-cafe', 25000),
+    tx('d', '2026-12-02', 'c-food', 120000), tx('e', '2026-12-04', 'c-food', 120000),
+    tx('f', '2026-12-04', 'c-fun', 50000),                                     // один раз — не частое
+    tx('g', '2026-09-01', 'c-transport', 6000), tx('h', '2026-09-02', 'c-transport', 6000), // старше 60 дней
+    tx('i', '2026-12-01', 'c-home', 3500000, { recurringId: 'r1' }), tx('j', '2026-11-01', 'c-home', 3500000, { recurringId: 'r1' }),
+    tx('k', '2026-12-01', 'c-cafe', 25000, { deleted: true }), tx('l', '2026-12-02', 'c-salary', 100, { type: 'income' }), tx('m', '2026-12-03', 'c-salary', 100, { type: 'income' })
+  ];
+  eq(C.frequentPicks(list, '2026-12-05', 'expense').map(p => [p.categoryId, p.amount, p.count]), [['c-cafe', 25000, 3], ['c-food', 120000, 2]]);
+  eq(C.frequentPicks(list, '2026-12-05', 'income').map(p => p.categoryId), ['c-salary']);
+  const many = [];
+  for (let k = 0; k < 6; k++) for (let j = 0; j <= k; j++) many.push(tx('x' + k + j, '2026-12-0' + (j % 5 + 1), 'c' + k, 1000 + k));
+  eq(C.frequentPicks(many, '2026-12-05', 'expense').map(p => p.categoryId), ['c5', 'c4', 'c3', 'c2']);
+});
+
+test('noteHints: recent distinct notes and the category a note always had', () => {
+  const t = (id, date, cat, note, extra) => Object.assign({ id, type: 'expense', date, categoryId: cat, amount: 100, note, updatedAt: 1 }, extra);
+  const list = [t('a', '2026-12-01', 'c-cafe', 'Обед'), t('b', '2026-12-03', 'c-cafe', 'обед '), t('c', '2026-12-02', 'c-fun', 'Кино'),
+    t('d', '2026-12-02', 'c-food', 'Пятёрочка'), t('e', '2026-12-04', 'c-other', 'пятёрочка'), t('f', '2026-12-04', 'c-fun', 'Тайное', { deleted: true })];
+  const h = C.noteHints(list, 'expense');
+  eq(h.notes, ['пятёрочка', 'обед', 'Кино']); // свежие сверху, без повторов, как написал в последний раз
+  assert.equal(h.categoryOf('ОБЕД'), 'c-cafe');
+  assert.equal(h.categoryOf('кино'), 'c-fun');
+  assert.equal(h.categoryOf('Пятёрочка'), null); // разные категории — не угадываем
+  assert.equal(h.categoryOf('тайное'), null);
+  assert.equal(h.categoryOf(''), null);
+});
+
+test('periodSummary: spent, change vs previous, optional share, top growth', () => {
+  const t = (id, date, cat, amount, mandatory, type) => ({ id, type: type || 'expense', date, categoryId: cat, amount, mandatory: !!mandatory, updatedAt: 1 });
+  const list = [
+    t('1', '2026-10-03', 'c-food', 1000000, 1), t('2', '2026-10-05', 'c-cafe', 200000), t('3', '2026-10-06', 'c-fun', 300000),
+    t('4', '2026-11-03', 'c-food', 900000, 1), t('5', '2026-11-05', 'c-cafe', 510000), t('6', '2026-11-06', 'c-fun', 100000),
+    t('7', '2026-11-07', 'c-gifts', 40000), t('8', '2026-11-01', 'c-salary', 9000000, 0, 'income')
+  ];
+  const nov = C.periodOf('2026-11-15', 1);
+  const s = C.periodSummary(list, nov, C.shiftPeriod(nov, -1));
+  assert.equal(s.expense, 1550000);
+  assert.equal(s.income, 9000000);
+  assert.equal(s.saved, 7450000);
+  assert.equal(s.optionalPct, 42);                    // 650 000 из 1 550 000
+  assert.equal(s.changePct, 3);                       // 1 550 000 против 1 500 000
+  eq(s.growth.map(g => [g.categoryId, g.delta]), [['c-cafe', 310000], ['c-gifts', 40000]]);
+  const empty = C.periodSummary(list, C.shiftPeriod(nov, -1), C.shiftPeriod(nov, -2));
+  assert.equal(empty.changePct, null);                // сравнивать не с чем
+});
+
 test('isNewer: release tag vs installed version', () => {
   assert.equal(C.isNewer('v1.2.0', '1.1.0'), true);
   assert.equal(C.isNewer('1.1.10', '1.1.9'), true);   // числа, не строки

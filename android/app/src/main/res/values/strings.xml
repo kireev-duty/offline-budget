@@ -4,4 +4,8 @@
     <string name="title_activity_main">Карман</string>
     <string name="package_name">io.github.kireevduty.karman</string>
     <string name="custom_url_scheme">io.github.kireevduty.karman</string>
+    <string name="shortcut_expense">Расход</string>
+    <string name="shortcut_expense_long">Записать расход</string>
+    <string name="shortcut_income">Доход</string>
+    <string name="shortcut_income_long">Записать доход</string>
 </resources>

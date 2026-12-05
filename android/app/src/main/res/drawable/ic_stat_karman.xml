@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: the pocket and the coin from icon.svg, white silhouette -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M10.5,8.25a3.375,3.375 0 1,0 6.75,0a3.375,3.375 0 1,0 -6.75,0Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M5.5,11H18.5V14.5A6.5,5.6 0 0,1 5.5,14.5Z" />
+</vector>

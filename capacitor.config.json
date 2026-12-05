@@ -10,6 +10,10 @@
       "launchAutoHide": false,
       "backgroundColor": "#12161D",
       "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_karman",
+      "iconColor": "#3D5A98"
     }
   }
 }
