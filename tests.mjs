@@ -1,0 +1,208 @@
+// node tests.mjs — проверяет ядро из <script id="core"> в index.html
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+const src = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const ctx = {};
+vm.createContext(ctx);
+vm.runInContext(src, ctx);
+const C = ctx.Core;
+
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok', name); };
+const eq = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)), m ?? "mismatch");
+
+test('periodOf: calendar month', () => {
+  const p = C.periodOf('2026-02-14', 1);
+  eq([p.start, p.end], ['2026-02-01', '2026-02-28']);
+  eq([C.periodOf('2028-02-29', 1).end], ['2028-02-29']);
+});
+
+test('periodOf: salary day, short months', () => {
+  eq([C.periodOf('2026-12-04', 5).start, C.periodOf('2026-12-04', 5).end], ['2026-11-05', '2026-12-04']);
+  eq([C.periodOf('2026-12-05', 5).start, C.periodOf('2026-12-05', 5).end], ['2026-12-05', '2027-01-04']);
+  // 31-е: в феврале месяц начинается 28-го
+  eq([C.periodOf('2026-02-28', 31).start, C.periodOf('2026-02-28', 31).end], ['2026-02-28', '2026-03-30']);
+  eq([C.periodOf('2026-01-30', 31).start, C.periodOf('2026-01-30', 31).end], ['2025-12-31', '2026-01-30']);
+});
+
+test('periodOf: every day of 2025-2028 for every start day — contiguous, covering', () => {
+  for (let sd = 1; sd <= 31; sd++) {
+    let d = '2025-01-01', prev = C.periodOf(d, sd);
+    assert.ok(prev.start <= d && d <= prev.end);
+    while (d < '2028-12-31') {
+      d = C.addDays(d, 1);
+      const p = C.periodOf(d, sd);
+      assert.ok(p.start <= d && d <= p.end, `sd=${sd} d=${d}`);
+      if (p.start !== prev.start) {
+        assert.equal(p.start, C.addDays(prev.end, 1), `gap sd=${sd} d=${d}`);
+        assert.equal(p.start, d);
+        eq(C.shiftPeriod(prev, 1), p);
+        eq(C.shiftPeriod(p, -1), prev);
+      }
+      prev = p;
+    }
+  }
+});
+
+test('parseAmount', () => {
+  assert.equal(C.parseAmount('350'), 35000);
+  assert.equal(C.parseAmount('1 250,50'), 125050);
+  assert.equal(C.parseAmount('12 500'), 1250000);
+  assert.equal(C.parseAmount('0,1'), 10);
+  assert.equal(C.parseAmount('350+120'), 47000);
+  assert.equal(C.parseAmount('1000-250,5'), 74950);
+  assert.equal(C.parseAmount('0.1+0.2'), 30);
+  for (const bad of ['', 'abc', '0', '-5', '1,234', '1..2', '10-20', '1,2,3', '+5'])
+    assert.equal(C.parseAmount(bad), null, bad);
+});
+
+test('formatMoney', () => {
+  assert.equal(C.formatMoney(1250000, '₽'), '12 500 ₽');
+  assert.equal(C.formatMoney(125050, '$'), '1 250,50 $');
+  assert.equal(C.formatMoney(-500, '₽'), '−5 ₽');
+  assert.equal(C.formatMoney(500, '₽', true), '+5 ₽');
+  assert.equal(C.formatMoney(0, '₽', true), '0 ₽');
+  assert.equal(C.formatMoney(105, '€'), '1,05 €');
+});
+
+test('niceScale covers max', () => {
+  for (const m of [1, 7, 99, 100, 101, 1234, 99999, 4e7]) {
+    const s = C.niceScale(m, 4);
+    assert.ok(s.top >= m && s.top / s.step <= 6, `${m} → ${JSON.stringify(s)}`);
+  }
+});
+
+const tx = (o) => ({ id: Math.random().toString(36).slice(2), updatedAt: 1, type: 'expense', mandatory: false, categoryId: 'c-cafe', ...o });
+
+test('summarize: income, mandatory, optional, deleted, out of period', () => {
+  const p = C.periodOf('2026-12-10', 1);
+  const list = [
+    tx({ type: 'income', amount: 9000000, date: '2026-12-01', categoryId: 'c-salary' }),
+    tx({ amount: 3500000, date: '2026-12-02', mandatory: true, categoryId: 'c-home' }),
+    tx({ amount: 45000, date: '2026-12-31' }),
+    tx({ amount: 99999, date: '2026-12-05', deleted: true }),
+    tx({ amount: 77777, date: '2027-01-01' }),
+    tx({ amount: 55000, date: '2026-12-15', categoryId: 'c-cafe' })
+  ];
+  const s = C.summarize(list, p);
+  eq([s.income, s.expense, s.mandatory, s.optional, s.balance, s.count], [9000000, 3600000, 3500000, 100000, 5400000, 4]);
+  eq(s.byCategory, { 'c-salary': 9000000, 'c-home': 3500000, 'c-cafe': 100000 });
+});
+
+test('limitsStatus', () => {
+  const st = C.initialState();
+  st.categories.find(c => c.id === 'c-cafe').limit = 500000;
+  st.categories.find(c => c.id === 'c-fun').limit = 100000;
+  const s = { byCategory: { 'c-cafe': 620000, 'c-fun': 20000 } };
+  const l = C.limitsStatus(st.categories, s);
+  eq(l.map(x => [x.id, x.over, x.left]), [['c-cafe', true, -120000], ['c-fun', false, 80000]]);
+});
+
+test('monthlySeries cumulative', () => {
+  const list = [
+    tx({ type: 'income', amount: 1000, date: '2026-11-03' }),
+    tx({ amount: 400, date: '2026-11-04', mandatory: true }),
+    tx({ amount: 700, date: '2026-12-01' })
+  ];
+  const s = C.monthlySeries(list, 3, '2026-12-05', 1);
+  eq(s.map(x => [x.period.start, x.balance, x.cumulative, x.mandatory, x.optional]),
+    [['2026-10-01', 0, 0, 0, 0], ['2026-11-01', 600, 600, 400, 0], ['2026-12-01', -700, -100, 0, 700]]);
+});
+
+test('recurring: monthly on 31st, weekly, yearly', () => {
+  const m = { id: 'r1', period: 'month', startDate: '2026-01-31' };
+  eq(C.occurrences(m, '2026-01-01', '2026-05-31'), ['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30', '2026-05-31']);
+  eq(C.occurrences(m, '2025-01-01', '2026-01-30'), []);
+  const w = { id: 'r2', period: 'week', startDate: '2026-12-07' }; // понедельник
+  eq(C.occurrences(w, '2026-12-01', '2026-12-31'), ['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28']);
+  const y = { id: 'r3', period: 'year', startDate: '2024-02-29' };
+  eq(C.occurrences(y, '2024-01-01', '2027-12-31'), ['2024-02-29', '2025-02-28', '2026-02-28', '2027-02-28']);
+  assert.equal(C.nextOccurrence(m, '2026-06-01'), '2026-06-30');
+  assert.equal(C.recurringText(w), 'по понедельникам');
+  assert.equal(C.recurringText(m), 'каждый месяц 31-го');
+});
+
+test('dueRecurring: overdue, upcoming, paid, skipped, paused, deleted', () => {
+  const rec = [
+    { id: 'a', name: 'Аренда', period: 'month', startDate: '2026-11-03', amount: 1, updatedAt: 1 },
+    { id: 'b', name: 'Связь', period: 'month', startDate: '2026-11-10', amount: 1, updatedAt: 1 },
+    { id: 'c', name: 'Кредит', period: 'month', startDate: '2026-11-08', amount: 1, updatedAt: 1, skips: ['2026-12-08'] },
+    { id: 'd', name: 'Пауза', period: 'month', startDate: '2026-11-06', amount: 1, updatedAt: 1, paused: true },
+    { id: 'e', name: 'Удалён', period: 'month', startDate: '2026-11-06', amount: 1, updatedAt: 1, deleted: true }
+  ];
+  const txs = [tx({ amount: 1, date: '2026-11-03', recurringId: 'a', recurringDate: '2026-11-03' })];
+  const due = C.dueRecurring(rec, txs, '2026-12-05', 7);
+  eq(due.map(d => [d.r.id, d.date, d.overdue, d.days]), [
+    ['a', '2026-12-03', true, -2],
+    ['b', '2026-12-10', false, 5]
+  ]);
+});
+
+test('merge: union, newer wins, tombstones, symmetric', () => {
+  const A = C.initialState(), B = C.initialState();
+  A.tx = [tx({ id: 'x', amount: 100, date: '2026-12-01', updatedAt: 10 }), tx({ id: 'y', amount: 200, date: '2026-12-01', updatedAt: 10 })];
+  B.tx = [tx({ id: 'x', amount: 150, date: '2026-12-01', updatedAt: 20 }), tx({ id: 'y', amount: 200, date: '2026-12-01', updatedAt: 30, deleted: true }), tx({ id: 'z', amount: 300, date: '2026-12-02', updatedAt: 5 })];
+  B.settings = { ...B.settings, currency: '$', updatedAt: 99 };
+  const ab = C.merge(A, B), ba = C.merge(B, A);
+  eq(ab.report, { added: 1, updated: 1, removed: 1, same: C.DEFAULTS.categories.length });
+  const norm = s => JSON.stringify(['tx', 'categories', 'recurring'].map(k => [...s[k]].sort((a, b) => a.id < b.id ? -1 : 1)).concat([s.settings]));
+  assert.equal(norm(ab.state), norm(ba.state));
+  assert.equal(ab.state.tx.find(t => t.id === 'x').amount, 150);
+  assert.equal(ab.state.tx.find(t => t.id === 'y').deleted, true);
+  assert.equal(ab.state.settings.currency, '$');
+  // повторный импорт ничего не меняет
+  const again = C.merge(ab.state, B);
+  eq([again.report.added, again.report.updated, again.report.removed], [0, 0, 0]);
+  // равное время, разное содержимое — оба устройства приходят к одному
+  const P = { ...C.initialState(), tx: [tx({ id: 't', amount: 1, date: '2026-12-01', updatedAt: 7 })] };
+  const Q = { ...C.initialState(), tx: [tx({ id: 't', amount: 2, date: '2026-12-01', updatedAt: 7 })] };
+  assert.equal(norm(C.merge(P, Q).state), norm(C.merge(Q, P).state));
+});
+
+test('default categories do not duplicate across devices', () => {
+  const r = C.merge(C.initialState(), C.initialState());
+  assert.equal(r.state.categories.length, C.DEFAULTS.categories.length);
+  eq(r.report.added, 0);
+});
+
+test('export → parseImport round trip and validation', () => {
+  const st = C.initialState();
+  st.tx = [tx({ id: 'q', amount: 500, date: '2026-12-01' })];
+  const data = C.parseImport(JSON.stringify(C.exportData(st, 1)));
+  eq(data.tx, st.tx);
+  assert.throws(() => C.parseImport('not json'), /не читается/);
+  assert.throws(() => C.parseImport('{"app":"other","data":{}}'), /не файл Кармана/);
+  assert.throws(() => C.parseImport(JSON.stringify({ app: 'offline-budget', schema: 99, data: {} })), /новой версии/);
+  assert.throws(() => C.parseImport(JSON.stringify({ app: 'offline-budget', schema: 1, data: { tx: [{ id: 1 }] } })), /повреждён/);
+  assert.throws(() => C.parseImport(JSON.stringify({ app: 'offline-budget', schema: 1, data: { tx: [{ id: 'a', updatedAt: 1, date: '2026-13-01', amount: 5 }] } })), /повреждён/);
+});
+
+test('toCSV: BOM, separator, escaping, formula guard', () => {
+  const st = C.initialState();
+  st.tx = [
+    tx({ id: '1', amount: 35000, date: '2026-12-02', note: 'обед; "с Пашей"' }),
+    tx({ id: '2', type: 'income', amount: 100, date: '2026-12-01', categoryId: 'c-salary', note: '=SUM(A1)' }),
+    tx({ id: '3', amount: 1, date: '2026-12-03', deleted: true })
+  ];
+  const csv = C.toCSV(st);
+  assert.ok(csv.startsWith('﻿Дата;Тип;Категория;Сумма;Обязательный;Заметка'));
+  const lines = csv.split('\r\n');
+  assert.equal(lines.length, 3);
+  assert.equal(lines[1], '2026-12-01;Доход;Зарплата;1,00;;"=SUM(A1)"');
+  assert.equal(lines[2], '2026-12-02;Расход;Кафе и доставка;"-350,00";нет;"обед; ""с Пашей"""');
+});
+
+test('labels', () => {
+  assert.equal(C.periodLabel(C.periodOf('2026-12-05', 1), '2026-12-05'), 'Декабрь');
+  assert.equal(C.periodLabel(C.periodOf('2025-12-05', 1), '2026-12-05'), 'Декабрь 2025');
+  assert.equal(C.periodLabel(C.periodOf('2026-12-05', 5), '2026-12-05'), '5 дек – 4 янв 2027');
+  assert.equal(C.humanDate('2026-12-05', '2026-12-05'), 'Сегодня');
+  assert.equal(C.humanDate('2026-12-04', '2026-12-05'), 'Вчера');
+  assert.equal(C.humanDate('2026-11-28', '2026-12-05'), '28 ноября');
+  assert.equal(C.humanDate('2025-11-28', '2026-12-05'), '28 ноября 2025');
+});
+
+console.log(`\n${n} tests passed`);
