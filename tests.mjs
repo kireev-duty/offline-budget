@@ -101,6 +101,22 @@ test('limitsStatus', () => {
   eq(l.map(x => [x.id, x.over, x.left]), [['c-cafe', true, -120000], ['c-fun', false, 80000]]);
 });
 
+test('limitsStatus: 80% warning and pace in the current period only', () => {
+  const st = C.initialState();
+  st.categories.find(c => c.id === 'c-cafe').limit = 100000;
+  st.categories.find(c => c.id === 'c-fun').limit = 100000;
+  st.categories.find(c => c.id === 'c-food').limit = 100000;
+  const p = C.periodOf('2026-12-10', 1); // 31 days, 10 passed
+  const s = { byCategory: { 'c-cafe': 85000, 'c-fun': 50000, 'c-food': 20000 } };
+  const l = Object.fromEntries(C.limitsStatus(st.categories, s, '2026-12-10', p).map(x => [x.id, x]));
+  eq([l['c-cafe'].warn, l['c-fun'].warn, l['c-food'].warn], [true, false, false]);
+  eq([l['c-cafe'].fast, l['c-fun'].fast, l['c-food'].fast], [true, true, false]);
+  const past = C.limitsStatus(st.categories, s, '2027-01-05', p).find(x => x.id === 'c-fun');
+  eq([past.fast, past.pace], [false, null]);
+  const over = C.limitsStatus(st.categories, { byCategory: { 'c-cafe': 120000 } }, '2026-12-10', p).find(x => x.id === 'c-cafe');
+  eq([over.over, over.warn, over.fast], [true, false, false]);
+});
+
 test('monthlySeries cumulative', () => {
   const list = [
     tx({ type: 'income', amount: 1000, date: '2026-11-03' }),
@@ -180,10 +196,26 @@ test('export → parseImport round trip and validation', () => {
   assert.throws(() => C.parseImport(JSON.stringify({ app: 'offline-budget', schema: 1, data: { tx: [{ id: 'a', updatedAt: 1, date: '2026-13-01', amount: 5 }] } })), /повреждён/);
 });
 
+test('parseImport: rejects wrong types in tx, recurring and categories', () => {
+  const file = (data) => JSON.stringify({ app: 'offline-budget', schema: 1, data });
+  const okTx = { id: 'a', updatedAt: 1, type: 'expense', date: '2026-12-01', amount: 500, categoryId: 'c-cafe' };
+  const okRec = { id: 'r', updatedAt: 1, name: 'Аренда', type: 'expense', amount: 3500000, period: 'month', startDate: '2026-12-15', categoryId: 'c-home' };
+  const okCat = { id: 'c', updatedAt: 1, name: 'Кофе', kind: 'expense', emoji: '☕' };
+  eq(C.parseImport(file({ tx: [okTx], recurring: [okRec], categories: [okCat] })).tx.length, 1);
+  for (const bad of [{ amount: '500' }, { amount: 5.5 }, { amount: 0 }, { type: 'gift' }])
+    assert.throws(() => C.parseImport(file({ tx: [{ ...okTx, ...bad }] })), /повреждён/, JSON.stringify(bad));
+  for (const bad of [{ startDate: undefined }, { startDate: '2026-02-30' }, { amount: '1' }, { period: 'day' }, { type: 'x' }])
+    assert.throws(() => C.parseImport(file({ recurring: [{ ...okRec, ...bad }] })), /повреждён/, JSON.stringify(bad));
+  for (const bad of [{ name: 5 }, { kind: 'other' }])
+    assert.throws(() => C.parseImport(file({ categories: [{ ...okCat, ...bad }] })), /повреждён/, JSON.stringify(bad));
+  // удалённые записи не проверяем: от них остаётся только отметка
+  eq(C.parseImport(file({ tx: [{ id: 'd', updatedAt: 2, deleted: true }], recurring: [{ id: 'e', updatedAt: 2, deleted: true }] })).tx.length, 1);
+});
+
 test('toCSV: BOM, separator, escaping, formula guard', () => {
   const st = C.initialState();
   st.tx = [
-    tx({ id: '1', amount: 35000, date: '2026-12-02', note: 'обед; "с Пашей"' }),
+    tx({ id: '1', amount: 35000, date: '2026-12-02', note: 'обед; "на работе"' }),
     tx({ id: '2', type: 'income', amount: 100, date: '2026-12-01', categoryId: 'c-salary', note: '=SUM(A1)' }),
     tx({ id: '3', amount: 1, date: '2026-12-03', deleted: true })
   ];
@@ -192,7 +224,7 @@ test('toCSV: BOM, separator, escaping, formula guard', () => {
   const lines = csv.split('\r\n');
   assert.equal(lines.length, 3);
   assert.equal(lines[1], '2026-12-01;Доход;Зарплата;1,00;;"=SUM(A1)"');
-  assert.equal(lines[2], '2026-12-02;Расход;Кафе и доставка;"-350,00";нет;"обед; ""с Пашей"""');
+  assert.equal(lines[2], '2026-12-02;Расход;Кафе и доставка;"-350,00";нет;"обед; ""на работе"""');
 });
 
 test('labels', () => {
