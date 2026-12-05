@@ -3,29 +3,36 @@
 <img src="icon.svg" width="72" align="right" alt="">
 
 **EN.** A simple income and expense tracker that works without internet and without an account.
-Splits spending into *must-pay* and *could-have-skipped*, tracks monthly limits per category,
-reminds you about recurring payments and draws charts. Install it as an app on a PC or phone
-(it is a PWA), move data between devices with a file. Everything is stored on your device only.
-Plain HTML/CSS/JS, no libraries, no build step: fork it and change it for yourself.
+Splits spending into *must-pay* and *optional*, tracks monthly limits per category,
+reminds you about recurring payments and draws charts. Use it in the browser (PWA) or as an Android app (APK),
+move data between devices with a file. Everything is stored on your device only.
+Plain HTML/CSS/JS, no libraries, no build step for the web version; the APK wraps the same page with Capacitor.
 Interface is in Russian; all strings live in `index.html`.
 
-**Live:** https://kireev-duty.github.io/offline-budget/
+**Live:** https://kireev-duty.github.io/offline-budget/ · **Android:** [latest APK](https://github.com/kireev-duty/offline-budget/releases/latest)
 
 ---
 
 Простой учёт доходов и расходов. Работает без интернета, без регистрации и рекламы.
 
-- **Трата за два касания:** «+» → сумма → категория. Можно писать `350+120`.
-- **Обязательные и «можно было не тратить»:** у каждой категории своя сторона, в отдельной трате можно поменять.
+- **Главный экран отвечает на один вопрос:** сколько осталось до зарплаты и сколько это в день.
+- **Запись за три касания:** «+ Расход» → сумма → категория → «Записать». Можно писать `350+120`.
+- **Обязательные и «по желанию»:** у каждой категории своя сторона, в отдельной трате можно поменять.
 - **Остаток до зарплаты:** месяц можно считать с дня зарплаты, а не с 1-го числа.
 - **Лимиты по категориям:** полоска «потрачено из лимита», красная при превышении.
 - **Регулярные платежи:** аренда, подписки, кредиты. За неделю до срока появляются в «Скоро платить», кнопка «Оплачено» записывает трату.
 - **Графики:** доходы и расходы по месяцам, на что ушли деньги, сколько удалось отложить. У каждого есть таблица.
-- **Перенос между ПК и телефоном файлом:** «Сохранить файл» → отправить себе в Telegram или облако → «Загрузить файл» на другом устройстве. Записи объединяются без дублей, удалённое удаляется.
+- **Синхронизация ПК и телефона файлом:** Настройки → «Отправить файл» → себе в Telegram «Избранное» → на другом устройстве «Загрузить файл». Записи объединяются без дублей, удалённое удаляется.
 - **Таблица для Excel:** все операции в CSV.
 - Светлая и тёмная тема, работает на телефоне и на компьютере.
 
 ## Как поставить
+
+**Android.** Скачай `karman-*.apk` из [последнего релиза](https://github.com/kireev-duty/offline-budget/releases/latest)
+и открой его. Телефон попросит разрешить установку из этого источника (Telegram, браузер или «Файлы») — разреши.
+Приложение то же, что на сайте, плюс «Отправить файл» открывает обычное меню «Поделиться», а кнопка «Назад» работает как ждёшь.
+
+**Компьютер, iPhone и любой браузер.**
 
 1. Открой https://kireev-duty.github.io/offline-budget/ в Chrome, Edge или Яндекс Браузере (на iPhone — в Safari).
 2. Компьютер: значок «Установить» в адресной строке. Телефон: меню → «Добавить на главный экран» / «Установить приложение».
@@ -44,6 +51,10 @@ Interface is in Russian; all strings live in `index.html`.
 | Тексты | прямо в разметке и в UI-скрипте `index.html` |
 | Расчёты (месяц, лимиты, регулярные, слияние файлов) | функции `Core` в `<script id="core">` — без DOM, покрыты тестами |
 | Офлайн-кэш | `sw.js`: после правок подними `VERSION`, чтобы у всех обновилось |
+
+Собрать APK (нужны Node 22+, JDK 21, Android SDK): `npm ci`, затем `npm run android:apk`.
+Веб-файлы копируются в `www/`, Capacitor кладёт их в `android/`. Иконки — `node scripts/make-assets.mjs` и `npx capacitor-assets generate --android`.
+Подпись берётся из `../offline-budget-signing/keystore.properties` (или путь в `KARMAN_SIGNING`); без него получится неподписанный APK.
 
 Запустить у себя: `python -m http.server 8000` в папке и открыть `http://localhost:8000`
 (service worker работает только по http/https, не с `file://`).

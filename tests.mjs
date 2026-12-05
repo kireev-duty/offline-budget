@@ -205,4 +205,16 @@ test('labels', () => {
   assert.equal(C.humanDate('2025-11-28', '2026-12-05'), '28 ноября 2025');
 });
 
+test('dailyLeft: per day until end of period, rounded down to whole money', () => {
+  eq(C.dailyLeft(1500000, '2026-12-17', '2026-12-31'), { days: 15, perDay: 100000 });
+  eq(C.dailyLeft(1000000, '2026-12-29', '2026-12-31'), { days: 3, perDay: 333300 });
+  eq(C.dailyLeft(5000, '2026-12-31', '2026-12-31'), { days: 1, perDay: 5000 });
+  assert.equal(C.dailyLeft(0, '2026-12-17', '2026-12-31'), null);
+  assert.equal(C.dailyLeft(-500, '2026-12-17', '2026-12-31'), null);
+  assert.equal(C.dailyLeft(1000, '2027-01-01', '2026-12-31'), null);
+  // зарплата 10-го: период 10 дек – 9 янв
+  const p = C.periodOf('2026-12-20', 10);
+  eq(C.dailyLeft(2100000, '2026-12-20', p.end), { days: 21, perDay: 100000 });
+});
+
 console.log(`\n${n} tests passed`);

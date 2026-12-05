@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Карман — учёт денег</title>
-<meta name="description" content="Простой учёт доходов и расходов без интернета и регистрации. Обязательные и необязательные траты, лимиты, регулярные платежи, графики.">
+<meta name="description" content="Простой учёт доходов и расходов без интернета и регистрации. Обязательные траты и траты по желанию, лимиты, регулярные платежи, графики.">
 <meta name="theme-color" content="#EEF1F5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -78,8 +78,19 @@ h1,h2,h3,p{margin:0}
 /* hero */
 .hero{padding:10px 0 22px}
 .hero-label{color:var(--muted);font-size:15px}
-.hero-num{font-size:clamp(46px,13vw,72px);font-weight:650;letter-spacing:-.03em;line-height:1.05;margin:2px 0 18px;white-space:nowrap}
+.hero-num{font-size:clamp(46px,13vw,72px);font-weight:650;letter-spacing:-.03em;line-height:1.05;margin:2px 0 6px;white-space:nowrap}
 .hero-num.neg{color:var(--danger)}
+.hero-sub{color:var(--muted);font-size:15px;margin-bottom:16px}
+.hero-sub b{color:var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);display:grid;gap:2px;min-width:0}
+.tile span{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
+.tile b{font-size:20px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.what{margin-top:10px}
+.what summary{color:var(--mand);font-weight:600;font-size:14px;cursor:pointer;padding:6px 0;list-style:none}
+.what summary::-webkit-details-marker{display:none}
+.what p{color:var(--muted);font-size:14px;line-height:1.5;margin-top:4px}
+.pct{color:var(--muted);font-weight:400;font-size:14px;margin-left:6px}
 .moneybar{display:flex;gap:2px;height:16px;border-radius:999px;overflow:hidden;background:var(--line)}
 .moneybar span{display:block;height:100%;min-width:0;transition:flex-grow .4s ease}
 .moneybar .m{background:var(--mand)} .moneybar .o{background:var(--opt)} .moneybar .l{background:color-mix(in srgb,var(--inc) 35%,transparent)}
@@ -165,10 +176,22 @@ th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--muted);font-weight:500}
 
-/* more */
+/* settings page */
+.page-title{font-size:28px;font-weight:650;margin:4px 0 4px}
+.panel .lead{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:10px}
 .menu .row{padding:14px 8px}
 .menu .row-sub{white-space:normal}
-.chev{color:var(--muted)}
+.chev{color:var(--muted);font-size:22px;line-height:1}
+.flow{list-style:none;margin:8px 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.flow li{position:relative;background:var(--sunk);border-radius:14px;padding:10px 8px;text-align:center;font-size:13px;line-height:1.35;color:var(--muted)}
+.flow li b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.flow .fi{display:block;font-size:24px;margin-bottom:4px}
+.flow li+li::before{content:"→";position:absolute;left:-15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.big-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big-actions .btn{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.status{color:var(--muted);font-size:14px;margin-top:10px}
+.setup .row{padding:12px 8px}
+.setup .row-sub{white-space:normal}
 .note{color:var(--muted);font-size:14px;margin:18px 4px 0;line-height:1.5}
 .note a{color:inherit}
 
@@ -193,6 +216,20 @@ dialog[open]{animation:sheet .22s ease-out}
 .chip:hover{border-color:var(--muted)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip .e{font-size:18px}
+.typeseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:4px}
+.typeseg button{border:0;background:none;border-radius:11px;min-height:44px;font-weight:650;color:var(--muted);font-size:16px}
+.typeseg [data-type=expense][aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.typeseg [data-type=income][aria-pressed=true]{background:var(--inc-text);color:#fff}
+.flabel{display:block;font-size:14px;color:var(--muted);margin:16px 0 8px}
+.date-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.date-chips input{border:1px solid var(--line);background:var(--sunk);border-radius:14px;padding:8px 10px;min-height:44px}
+.date-chips input.on{background:var(--ink);color:var(--bg);border-color:var(--ink);color-scheme:dark}
+.note-in{border:1px solid var(--line);background:var(--sunk);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+.mand-seg{display:flex}
+.mand-seg button{flex:1}
+.save-bar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:18px -20px calc(-20px - env(safe-area-inset-bottom));padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.save-bar .btn.primary{flex:1;min-height:52px;font-size:16px}
+.save-bar.inc .btn.primary{background:var(--inc-text);border-color:var(--inc-text);color:#fff}
 .extra{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 .extra summary{cursor:pointer;color:var(--muted);padding:8px 0;font-size:15px}
 .field{display:grid;gap:6px;margin:10px 0}
@@ -230,13 +267,13 @@ dialog[open]{animation:sheet .22s ease-out}
     <span>Главная</span></button>
   <button class="tab" data-view="ops">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-    <span>Операции</span></button>
+    <span>История</span></button>
   <button class="tab" data-view="charts">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>
     <span>Графики</span></button>
-  <button class="tab" data-view="more">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
-    <span>Ещё</span></button>
+  <button class="tab" data-view="set">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
+    <span>Настройки</span></button>
 </nav>
 
 <main class="app">
@@ -250,14 +287,27 @@ dialog[open]{animation:sheet .22s ease-out}
     <div class="hero">
       <p class="hero-label" id="hero-label"></p>
       <p class="hero-num" id="hero-num"></p>
-      <div class="moneybar" id="moneybar" role="img"></div>
-      <ul class="legend" id="legend"></ul>
+      <p class="hero-sub" id="hero-sub"></p>
+      <div class="tiles" id="tiles">
+        <div class="tile"><span><i class="sw i"></i>Пришло</span><b id="t-in"></b></div>
+        <div class="tile"><span><i class="sw" style="background:var(--muted)"></i>Ушло</span><b id="t-out"></b></div>
+      </div>
       <p class="warn" id="hero-warn" hidden></p>
     </div>
     <div class="hint" id="hint" hidden></div>
     <section class="panel" id="due-panel" hidden><h2>Скоро платить</h2><ul class="rows" id="due"></ul></section>
-    <section class="panel" id="limits-panel" hidden><h2>Лимиты</h2><div id="limits"></div></section>
-    <section class="panel" id="recent-panel" hidden><h2>Последние <button class="link-btn" data-go="ops">Все операции</button></h2><ul class="rows" id="recent"></ul></section>
+    <section class="panel" id="split-panel" hidden>
+      <h2>На что ушли деньги</h2>
+      <div class="moneybar" id="moneybar" role="img"></div>
+      <ul class="legend" id="legend"></ul>
+      <details class="what"><summary>Что значит «обязательные» и «по желанию»?</summary>
+        <p><b>Обязательные</b> — то, без чего не обойтись: жильё, продукты, дорога, связь, кредиты.
+        <b>По желанию</b> — то, от чего можно было отказаться: кафе, развлечения, покупки. Так видно, где можно сэкономить.
+        Какая категория куда относится, меняется в Настройках → Категории.</p></details>
+    </section>
+    <section class="panel" id="limits-panel" hidden><h2>Лимиты на месяц</h2><div id="limits"></div></section>
+    <section class="panel" id="recent-panel" hidden><h2>Последние записи <button class="link-btn" data-go="ops">Вся история</button></h2><ul class="rows" id="recent"></ul></section>
+    <section class="panel setup" id="setup-panel" hidden><h2>Карман может больше</h2><ul class="rows menu" id="setup"></ul></section>
   </section>
 
   <section id="v-ops" class="view" hidden>
@@ -270,7 +320,7 @@ dialog[open]{animation:sheet .22s ease-out}
   <section id="v-charts" class="view" hidden>
     <section class="panel">
       <h2>Доходы и расходы <span class="seg" id="range" role="group" aria-label="Сколько месяцев"><button data-n="6" aria-pressed="true">6 мес</button><button data-n="12" aria-pressed="false">12 мес</button></span></h2>
-      <div class="chart-legend"><span><i class="sw i"></i>Доход</span><span><i class="sw m"></i>Обязательные</span><span><i class="sw o"></i>Можно было не тратить</span></div>
+      <div class="chart-legend"><span><i class="sw i"></i>Доход</span><span><i class="sw m"></i>Обязательные</span><span><i class="sw o"></i>По желанию</span></div>
       <div class="chart-wrap chart" id="c-months"></div>
       <details class="table"><summary>Показать таблицей</summary><div id="t-months"></div></details>
     </section>
@@ -287,69 +337,103 @@ dialog[open]{animation:sheet .22s ease-out}
     </section>
   </section>
 
-  <section id="v-more" class="view" hidden>
-    <h1 style="font-size:28px;font-weight:650;margin:4px 0 8px">Ещё</h1>
+  <section id="v-set" class="view" hidden>
+    <h1 class="page-title">Настройки</h1>
+
+    <section class="panel" id="sync">
+      <h2>Синхронизация с другим устройством</h2>
+      <p class="lead">Записи хранятся только на этом устройстве. Чтобы на телефоне и компьютере было одно и то же,
+        перенеси их файлом: отправь его себе в Telegram «Избранное» или на почту и загрузи на другом устройстве.
+        Работает в обе стороны: записи объединяются, дублей не будет.</p>
+      <ol class="flow" aria-label="Как перенести">
+        <li><span class="fi" aria-hidden="true">📤</span><b id="flow-1">Отправь файл</b></li>
+        <li><span class="fi" aria-hidden="true">✈️</span><b>Перешли себе</b></li>
+        <li><span class="fi" aria-hidden="true">📥</span><b>Загрузи на другом</b></li>
+      </ol>
+      <div class="big-actions">
+        <button class="btn primary" id="export"><span id="export-label">Отправить файл</span></button>
+        <label class="btn" tabindex="0" role="button" id="import-btn">Загрузить файл<input type="file" id="import" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="status" id="sync-status"></p>
+      <div class="msg" id="sync-msg" hidden role="status"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Регулярные платежи <button class="link-btn" data-open="d-rec">+ Добавить</button></h2>
+      <p class="lead">Аренда, кредиты, подписки, зарплата. За неделю до срока платёж появится на главной в «Скоро платить».</p>
+      <ul class="rows" id="rec-list"></ul>
+    </section>
+
     <ul class="rows panel menu">
-      <li class="row tap" data-open="d-rec"><div class="ico">🔁</div><div class="row-main"><div class="row-title">Регулярные платежи</div><div class="row-sub">Аренда, подписки, кредиты. Напомню, когда платить</div></div><span class="chev">›</span></li>
-      <li class="row tap" data-open="d-cats"><div class="ico">🏷️</div><div class="row-main"><div class="row-title">Категории и лимиты</div><div class="row-sub">Названия, значки, что обязательно, лимит на месяц</div></div><span class="chev">›</span></li>
-      <li class="row tap" data-open="d-sync"><div class="ico">📲</div><div class="row-main"><div class="row-title">Перенести на другое устройство</div><div class="row-sub" id="sync-sub">Файлом: с компьютера на телефон и обратно</div></div><span class="chev">›</span></li>
-      <li class="row tap" data-open="d-set"><div class="ico">⚙️</div><div class="row-main"><div class="row-title">Настройки</div><div class="row-sub">Валюта, день зарплаты, тема</div></div><span class="chev">›</span></li>
-      <li class="row tap" id="csv"><div class="ico">📊</div><div class="row-main"><div class="row-title">Скачать таблицу для Excel</div><div class="row-sub">Все операции в файле CSV</div></div><span class="chev">›</span></li>
+      <li class="row tap" data-open="d-cats" tabindex="0" role="button"><div class="ico" aria-hidden="true">🏷️</div><div class="row-main"><div class="row-title">Категории и лимиты</div><div class="row-sub">Названия, значки, что обязательно, сколько готов тратить в месяц</div></div><span class="chev" aria-hidden="true">›</span></li>
     </ul>
-    <p class="note">Все записи хранятся только на этом устройстве: без интернета, регистрации и рекламы. Чтобы не потерять их, время от времени сохраняй файл в «Перенести на другое устройство».<br>Карман — открытый код, его можно переделать под себя: <a href="https://github.com/kireev-duty/offline-budget" target="_blank" rel="noopener">github.com/kireev-duty/offline-budget</a>.</p>
+
+    <section class="panel">
+      <h2>Общее</h2>
+      <div class="field"><span>Валюта</span><div class="chips" id="cur-chips"></div></div>
+      <label class="field"><span>Свой значок валюты</span><input id="set-cur" maxlength="4" style="width:120px"></label>
+      <label class="field"><span>День зарплаты</span><input id="set-day" type="number" min="1" max="31" inputmode="numeric" style="width:120px"><span class="row-sub" style="white-space:normal">С этого числа начинается «месяц», и на главной видно, сколько осталось до зарплаты. 1 — обычный календарный месяц.</span></label>
+      <div class="field"><span>Тема</span><div class="seg" id="set-theme" role="group" aria-label="Тема"><button data-theme="auto">Как в системе</button><button data-theme="light">Светлая</button><button data-theme="dark">Тёмная</button></div></div>
+    </section>
+
+    <section class="panel">
+      <h2>Данные</h2>
+      <ul class="rows menu">
+        <li class="row tap" id="csv" tabindex="0" role="button"><div class="ico" aria-hidden="true">📊</div><div class="row-main"><div class="row-title">Таблица для Excel</div><div class="row-sub">Все записи в файле CSV</div></div><span class="chev" aria-hidden="true">›</span></li>
+        <li class="row tap" id="wipe" tabindex="0" role="button"><div class="ico" aria-hidden="true">🗑️</div><div class="row-main"><div class="row-title" style="color:var(--danger)">Удалить все данные</div><div class="row-sub">С этого устройства. Перед этим можно сохранить файл</div></div><span class="chev" aria-hidden="true">›</span></li>
+      </ul>
+    </section>
+
+    <p class="note">Без интернета, регистрации и рекламы. Карман — открытый код, его можно переделать под себя:
+      <a href="https://github.com/kireev-duty/offline-budget" target="_blank" rel="noopener">github.com/kireev-duty/offline-budget</a>.<span id="app-ver"></span></p>
   </section>
 </main>
 
-<button class="fab" id="fab" aria-label="Добавить операцию" title="Добавить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Добавить запись</span></button>
+<button class="fab" id="fab" aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Добавить запись</span></button>
 
 <!-- add / edit -->
 <dialog id="d-tx" aria-labelledby="tx-title">
   <form class="sheet" id="tx-form" method="dialog" novalidate>
-    <div class="sheet-head">
-      <h2 id="tx-title">Новая запись</h2>
-      <div class="seg" role="group" aria-label="Тип"><button type="button" data-type="expense" aria-pressed="true">Расход</button><button type="button" data-type="income" aria-pressed="false">Доход</button></div>
-    </div>
-    <label class="amount-row"><input id="tx-amount" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Сумма"><span class="cur"></span></label>
+    <div class="sheet-head"><h2 id="tx-title">Новая запись</h2><button type="button" class="icon-btn" data-close aria-label="Закрыть">✕</button></div>
+    <div class="typeseg" role="group" aria-label="Что записать"><button type="button" data-type="expense" aria-pressed="true">Расход</button><button type="button" data-type="income" aria-pressed="false">Доход</button></div>
+    <label class="amount-row"><input id="tx-amount" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-label="Сумма"><span class="cur"></span></label>
     <p class="calc" id="tx-calc" aria-live="polite"></p>
-    <div id="tx-cats"></div>
-    <details class="extra" id="tx-extra">
-      <summary>Дата, заметка, обязательность</summary>
-      <div class="two">
-        <label class="field"><span>Дата</span><input type="date" id="tx-date"></label>
-        <label class="field"><span>Заметка</span><input id="tx-note" maxlength="120" placeholder="Например, «обед с Пашей»"></label>
-      </div>
-      <label class="check" id="tx-mand-wrap"><input type="checkbox" id="tx-mand"><span>Обязательный расход <span class="row-sub" style="display:block;white-space:normal">Обычно берётся из категории. Сними галочку, если в этот раз трата была по желанию</span></span></label>
-    </details>
-    <div class="actions">
+    <div id="tx-cats" role="group" aria-label="Категория"></div>
+    <span class="flabel" id="tx-date-label">Когда</span>
+    <div class="date-chips" role="group" aria-labelledby="tx-date-label">
+      <button type="button" class="chip" data-day="0">Сегодня</button>
+      <button type="button" class="chip" data-day="-1">Вчера</button>
+      <input type="date" id="tx-date" aria-label="Другая дата">
+    </div>
+    <div id="tx-mand-wrap">
+      <span class="flabel" id="tx-mand-label">Это трата</span>
+      <div class="seg mand-seg" role="group" aria-labelledby="tx-mand-label"><button type="button" data-mand="1"><i class="sw m" style="margin-right:6px"></i>Обязательная</button><button type="button" data-mand="0"><i class="sw o" style="margin-right:6px"></i>По желанию</button></div>
+    </div>
+    <label><span class="flabel">Заметка, если нужно</span><input class="note-in" id="tx-note" maxlength="120" enterkeyhint="done" placeholder="Например, «обед с Пашей»"></label>
+    <div class="save-bar" id="tx-bar">
       <button type="button" class="btn danger" id="tx-del" hidden>Удалить</button>
-      <span class="spacer"></span>
-      <button type="button" class="btn ghost" value="cancel" data-close>Отмена</button>
-      <button type="button" class="btn primary" id="tx-save" hidden>Сохранить</button>
+      <button type="button" class="btn primary" id="tx-save">Записать</button>
     </div>
   </form>
 </dialog>
 
-<!-- recurring -->
+<!-- recurring: add -->
 <dialog id="d-rec" aria-labelledby="rec-title">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="rec-title">Регулярные платежи</h2><button class="icon-btn" data-close aria-label="Закрыть">✕</button></div>
-    <p class="row-sub" style="white-space:normal">Когда подойдёт срок, платёж появится на главной в «Скоро платить». Нажмёшь «Оплачено», и он запишется сам.</p>
-    <ul class="rows" id="rec-list" style="margin-top:8px"></ul>
-    <form id="rec-form" class="panel" style="box-shadow:none;background:var(--sunk);margin-top:12px" novalidate>
-      <h2>Добавить платёж</h2>
-      <div class="two">
-        <label class="field"><span>Название</span><input id="rec-name" maxlength="60" placeholder="Аренда" required></label>
-        <label class="field"><span>Сумма</span><input id="rec-amount" inputmode="decimal" placeholder="35 000" required></label>
-      </div>
-      <label class="field"><span>Категория</span><select id="rec-cat"></select></label>
-      <div class="two">
-        <label class="field"><span>Ближайший платёж</span><input type="date" id="rec-date" required></label>
-        <label class="field"><span>Повторять</span><select id="rec-period"><option value="month">каждый месяц</option><option value="week">каждую неделю</option><option value="year">каждый год</option></select></label>
-      </div>
-      <p class="calc err" id="rec-err"></p>
-      <div class="actions" style="margin-top:4px"><button class="btn primary" type="submit">Добавить</button></div>
-    </form>
-  </div>
+  <form class="sheet" id="rec-form" novalidate>
+    <div class="sheet-head"><h2 id="rec-title">Новый регулярный платёж</h2><button type="button" class="icon-btn" data-close aria-label="Закрыть">✕</button></div>
+    <p class="row-sub" style="white-space:normal">Когда подойдёт срок, платёж появится на главной. Нажмёшь «Оплачено», и он запишется сам.</p>
+    <div class="two">
+      <label class="field"><span>Название</span><input id="rec-name" maxlength="60" placeholder="Аренда" required></label>
+      <label class="field"><span>Сумма</span><input id="rec-amount" inputmode="decimal" placeholder="35 000" required></label>
+    </div>
+    <label class="field"><span>Категория</span><select id="rec-cat"></select></label>
+    <div class="two">
+      <label class="field"><span>Ближайший платёж</span><input type="date" id="rec-date" required></label>
+      <label class="field"><span>Повторять</span><select id="rec-period"><option value="month">каждый месяц</option><option value="week">каждую неделю</option><option value="year">каждый год</option></select></label>
+    </div>
+    <p class="calc err" id="rec-err"></p>
+    <div class="actions" style="margin-top:4px"><button type="button" class="btn ghost" data-close>Отмена</button><button class="btn primary" type="submit">Добавить платёж</button></div>
+  </form>
 </dialog>
 
 <!-- categories -->
@@ -361,36 +445,17 @@ dialog[open]{animation:sheet .22s ease-out}
   </div>
 </dialog>
 
-<!-- sync -->
-<dialog id="d-sync" aria-labelledby="sync-title">
+<!-- first run -->
+<dialog id="d-hello" aria-labelledby="hello-title">
   <div class="sheet">
-    <div class="sheet-head"><h2 id="sync-title">Перенести на другое устройство</h2><button class="icon-btn" data-close aria-label="Закрыть">✕</button></div>
-    <ol style="padding-left:20px;margin:0;display:grid;gap:8px">
-      <li>Нажми «Сохранить файл» на этом устройстве.</li>
-      <li>Отправь файл себе: в Telegram «Избранное», на почту или в облако.</li>
-      <li>На другом устройстве открой Карман, зайди сюда же и нажми «Загрузить файл».</li>
-    </ol>
-    <p class="row-sub" style="white-space:normal;margin-top:10px">Записи объединяются: новые добавятся, изменённые обновятся, дублей не будет. Так же можно делать резервную копию.</p>
-    <div class="actions" style="justify-content:flex-start">
-      <button class="btn primary" id="export">Сохранить файл</button>
-      <label class="btn" style="display:inline-flex;align-items:center">Загрузить файл<input type="file" id="import" accept=".json,application/json" hidden></label>
-    </div>
-    <p class="row-sub" id="last-export" style="margin-top:12px"></p>
-    <div class="msg" id="sync-msg" hidden role="status"></div>
-  </div>
-</dialog>
-
-<!-- settings -->
-<dialog id="d-set" aria-labelledby="set-title">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="set-title">Настройки</h2><button class="icon-btn" data-close aria-label="Закрыть">✕</button></div>
-    <div class="field"><span>Валюта</span><div class="chips" id="cur-chips"></div></div>
-    <label class="field"><span>Свой значок валюты</span><input id="set-cur" maxlength="4" style="width:120px"></label>
-    <label class="field"><span>С какого числа начинается месяц</span><input id="set-day" type="number" min="1" max="31" inputmode="numeric" style="width:120px"><span class="row-sub" style="white-space:normal">Поставь день зарплаты, тогда «месяц» будет от зарплаты до зарплаты.</span></label>
-    <div class="field"><span>Тема</span><div class="seg" id="set-theme" role="group" aria-label="Тема"><button data-theme="auto">Как в системе</button><button data-theme="light">Светлая</button><button data-theme="dark">Тёмная</button></div></div>
-    <div style="border-top:1px solid var(--line);margin-top:22px;padding-top:14px">
-      <button class="btn danger" id="wipe">Удалить все данные на этом устройстве</button>
-    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="icon.svg" alt="" width="44" height="44"><h2 id="hello-title" style="font-size:22px;font-weight:650">Карман — учёт денег</h2></div>
+    <p style="color:var(--muted)">Записывай траты и доходы, а Карман покажет, сколько осталось до зарплаты и куда уходят деньги.
+      Всё хранится только на этом устройстве. Два вопроса, и можно начинать:</p>
+    <div class="field" style="margin-top:16px"><span>Валюта</span><div class="chips" id="hello-cur"></div></div>
+    <label class="field"><span>Какого числа зарплата?</span><input id="hello-day" type="number" min="1" max="31" inputmode="numeric" style="width:120px" placeholder="1"><span class="row-sub" style="white-space:normal">С этого дня считается «месяц». Нет зарплаты или не важно — оставь 1.</span></label>
+    <div class="actions"><button class="btn primary" id="hello-ok" style="min-height:48px;flex:1">Начать</button></div>
+    <p class="row-sub" style="white-space:normal;margin-top:14px;text-align:center">Уже ведёшь Карман на другом устройстве?
+      <label class="link-btn" tabindex="0" role="button" style="display:inline">Загрузить файл<input type="file" id="hello-import" accept=".json,application/json" hidden></label></p>
   </div>
 </dialog>
 
@@ -538,6 +603,11 @@ var Core = (function () {
       return { id: c.id, spent: spent, limit: c.limit, left: c.limit - spent, pct: spent / c.limit, over: spent > c.limit };
     }).sort(function (a, b) { return b.pct - a.pct; });
   }
+  // Сколько можно тратить в день до конца периода (включая сегодня)
+  function dailyLeft(balance, today, end) {
+    var days = diffDays(today, end) + 1;
+    return days > 0 && balance > 0 ? { days: days, perDay: Math.floor(balance / days / 100) * 100 } : null;
+  }
   function monthlySeries(txs, n, today, startDay) {
     var cur = periodOf(today, startDay), out = [], cum = 0;
     for (var k = n - 1; k >= 0; k--) {
@@ -665,7 +735,7 @@ var Core = (function () {
     pad: pad, ymd: ymd, parse: parse, addDays: addDays, diffDays: diffDays, weekday: weekday, todayStr: todayStr, isDate: isDate, dim: dim,
     periodOf: periodOf, shiftPeriod: shiftPeriod, periodLabel: periodLabel, humanDate: humanDate, shortDate: shortDate, MONTHS_SHORT: MONTHS_SHORT,
     parseAmount: parseAmount, formatMoney: formatMoney, shortMoney: shortMoney, niceScale: niceScale,
-    live: live, summarize: summarize, limitsStatus: limitsStatus, monthlySeries: monthlySeries,
+    live: live, summarize: summarize, limitsStatus: limitsStatus, dailyLeft: dailyLeft, monthlySeries: monthlySeries,
     occurrences: occurrences, nextOccurrence: nextOccurrence, dueRecurring: dueRecurring, recurringText: recurringText,
     initialState: initialState, merge: merge, exportData: exportData, parseImport: parseImport, toCSV: toCSV
   };
@@ -675,11 +745,15 @@ var Core = (function () {
 <script>
 (function () {
   'use strict';
-  var KEY = 'karman.v1', META = 'karman.meta';
+  var KEY = 'karman.v1', META = 'karman.meta', VERSION = '1.1.0';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var uid = function () { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); };
+  var noop = function () {};
+  // В Android-приложении (Capacitor) доступны нативные плагины; на сайте их нет
+  var Native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor.Plugins : null;
+  if (Native) document.documentElement.classList.add('native');
 
   // ---------- хранение
   function load() {
@@ -690,9 +764,15 @@ var Core = (function () {
     return Core.initialState();
   }
   function loadMeta() { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch (e) { return {}; } }
+  var fresh = !localStorage.getItem(KEY);
   var S = load(), meta = loadMeta(), lastStamp = 0;
   function stamp() { lastStamp = Math.max(Date.now(), lastStamp + 1); return lastStamp; }
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+  function save() {
+    var j = JSON.stringify(S);
+    localStorage.setItem(KEY, j);
+    // в приложении держим копию в нативном хранилище: WebView может потерять localStorage
+    if (Native && Native.Preferences) Native.Preferences.set({ key: KEY, value: j }).catch(noop);
+  }
   function saveMeta() { localStorage.setItem(META, JSON.stringify(meta)); }
   function upsert(col, obj) {
     obj.updatedAt = stamp();
@@ -700,7 +780,7 @@ var Core = (function () {
     if (i < 0) S[col].push(obj); else S[col][i] = obj;
   }
   function commit() { save(); render(); }
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(noop);
   window.addEventListener('storage', function (e) { if (e.key === KEY) { S = load(); render(); } });
 
   // ---------- состояние экрана
@@ -708,13 +788,16 @@ var Core = (function () {
   var startDay = function () { return S.settings.monthStartDay || 1; };
   var cur = Core.periodOf(today, startDay());
   var view = 'home', range = 6, filter = { kind: 'all', q: '', cat: '' };
-  var cur$ = function () { return S.settings.currency || '₽'; };
+  // значок валюты может прийти из чужого файла — без HTML-символов
+  var cur$ = function () { return String(S.settings.currency || '₽').replace(/[<>&"']/g, '') || '₽'; };
   var money = function (k, sign) { return Core.formatMoney(k, cur$(), sign); };
   function cats() { return Core.live(S.categories); }
   function cat(id) {
     return S.categories.find(function (c) { return c.id === id; }) || { id: id, name: 'Без категории', emoji: '❔', kind: 'expense', mandatory: false };
   }
   function kindClass(t) { return t.type === 'income' ? 'k-i' : t.mandatory ? 'k-m' : 'k-o'; }
+  function plural(n, a, b, c) { n = Math.abs(n) % 100; var d = n % 10; return n > 10 && n < 20 ? c : d === 1 ? a : d >= 2 && d <= 4 ? b : c; }
+  function ago(ts) { return ts ? Core.humanDate(Core.todayStr(new Date(ts)), today).toLowerCase() : ''; }
 
   // ---------- тема
   function applyTheme() {
@@ -722,6 +805,7 @@ var Core = (function () {
     if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
     var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
     $('meta[name=theme-color]').content = dark ? '#12161D' : '#EEF1F5';
+    if (Native && Native.StatusBar) Native.StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(noop);
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
@@ -731,7 +815,7 @@ var Core = (function () {
     applyTheme();
     $$('.tab').forEach(function (b) { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $$('.view').forEach(function (v) { v.hidden = v.id !== 'v-' + view; });
-    $('#period').hidden = view === 'more';
+    $('#period').hidden = view === 'set';
     var isNow = cur.start <= today && today <= cur.end;
     $('#period-label').textContent = Core.periodLabel(cur, today);
     $('#period-now').hidden = isNow;
@@ -739,7 +823,7 @@ var Core = (function () {
     if (view === 'home') renderHome(isNow);
     if (view === 'ops') renderOps();
     if (view === 'charts') renderCharts();
-    if (view === 'more') renderMore();
+    if (view === 'set') renderSet();
   }
 
   function txRow(t, showDate) {
@@ -753,45 +837,50 @@ var Core = (function () {
   function sortTx(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); }
 
   function renderHome(isNow) {
-    var s = Core.summarize(S.tx, cur), sd = startDay();
-    var label, value;
+    var s = Core.summarize(S.tx, cur), sd = startDay(), anyTx = Core.live(S.tx).length;
+    var label, value, sub = '';
     if (s.income > 0) {
-      label = isNow ? (sd > 1 ? 'Осталось до зарплаты' : 'Осталось в этом месяце') : 'Осталось от доходов';
+      label = isNow ? (sd > 1 ? 'Осталось до зарплаты' : 'Осталось до конца месяца') : 'Осталось от доходов';
       value = s.balance;
+      var dl = isNow && Core.dailyLeft(s.balance, today, cur.end);
+      if (dl) sub = dl.days === 1 ? 'Сегодня последний день месяца' : 'Это примерно <b>' + money(dl.perDay) + ' в день</b> на ' + dl.days + ' ' + plural(dl.days, 'день', 'дня', 'дней');
     } else {
       label = isNow ? 'Потрачено в этом месяце' : 'Потрачено';
       value = s.expense;
+      if (isNow && anyTx) sub = 'Запиши зарплату, и здесь будет видно, сколько осталось. <button class="link-btn" data-add="income">+ Записать доход</button>';
     }
     $('#hero-label').textContent = label;
     var num = $('#hero-num');
     num.textContent = money(value);
     num.classList.toggle('neg', value < 0);
-
-    var total = Math.max(s.income, s.expense), left = Math.max(0, s.income - s.expense);
-    var bar = $('#moneybar');
-    bar.innerHTML = total ? ['m:' + s.mandatory, 'o:' + s.optional, 'l:' + left].map(function (x) {
-      var p = x.split(':'); return +p[1] ? '<span class="' + p[0] + '" style="flex-grow:' + p[1] + '"></span>' : '';
-    }).join('') : '';
-    bar.setAttribute('aria-label', 'Обязательные ' + money(s.mandatory) + ', можно было не тратить ' + money(s.optional) + (s.income ? ', осталось ' + money(left) : ''));
-    var lg = [
-      ['m', 'Обязательные', s.mandatory],
-      ['o', 'Можно было не тратить', s.optional]
-    ];
-    if (s.income) lg.push(['l', 'Осталось', left]);
-    $('#legend').innerHTML = lg.map(function (r) { return '<li><i class="sw ' + r[0] + '"></i>' + r[1] + '<b>' + money(r[2]) + '</b></li>'; }).join('') +
-      (s.income ? '<li class="row-sub" style="margin-top:2px"><i class="sw" style="background:none"></i>Доход за месяц<b style="font-weight:500">' + money(s.income) + '</b></li>' : '');
+    $('#hero-sub').innerHTML = sub;
+    $('#hero-sub').hidden = !sub;
+    $('#tiles').hidden = !s.income;
+    $('#t-in').textContent = money(s.income);
+    $('#t-out').textContent = money(s.expense);
     var warn = $('#hero-warn');
     warn.hidden = !(s.income > 0 && s.expense > s.income);
     if (!warn.hidden) warn.textContent = 'Расходы больше доходов на ' + money(s.expense - s.income);
 
+    // на что ушли: обязательные / по желанию
+    $('#split-panel').hidden = !s.expense;
+    if (s.expense) {
+      var pm = Math.round(s.mandatory / s.expense * 100);
+      $('#moneybar').innerHTML = (s.mandatory ? '<span class="m" style="flex-grow:' + s.mandatory + '"></span>' : '') + (s.optional ? '<span class="o" style="flex-grow:' + s.optional + '"></span>' : '');
+      $('#moneybar').setAttribute('aria-label', 'Обязательные ' + money(s.mandatory) + ', по желанию ' + money(s.optional));
+      $('#legend').innerHTML = [['m', 'Обязательные', s.mandatory, pm], ['o', 'По желанию', s.optional, 100 - pm]].map(function (r) {
+        return '<li><i class="sw ' + r[0] + '"></i>' + r[1] + '<b>' + money(r[2]) + '<span class="pct">' + r[3] + '%</span></b></li>';
+      }).join('');
+    }
+
     // подсказка новичку / напоминание о копии
-    var hint = $('#hint'), anyTx = Core.live(S.tx).length;
+    var hint = $('#hint');
     if (!anyTx) {
       hint.hidden = false;
-      hint.innerHTML = 'Нажми <b>«+»</b>, введи сумму и выбери категорию. Готово, трата записана.<br>Доход записывается там же: переключатель «Доход» сверху.';
-    } else if (anyTx >= 20 && (!meta.lastExport || Date.now() - meta.lastExport > 30 * 864e5)) {
+      hint.innerHTML = 'Нажми <b>«+»</b>, введи сумму, выбери категорию и нажми «Записать».<br>Начни с зарплаты: тогда Карман посчитает, сколько осталось до следующей.';
+    } else if (anyTx >= 5 && (!meta.lastExport || Date.now() - meta.lastExport > 14 * 864e5)) {
       hint.hidden = false;
-      hint.innerHTML = 'Записи хранятся только на этом устройстве. <button class="link-btn" data-open="d-sync">Сохранить копию файлом</button>';
+      hint.innerHTML = 'Записи есть только на этом устройстве. Сохрани копию или перенеси их на другое устройство. <button class="link-btn" data-go="set" data-anchor="sync">Синхронизация</button>';
     } else hint.hidden = true;
 
     // скоро платить
@@ -819,11 +908,19 @@ var Core = (function () {
     var rec = Core.live(S.tx).filter(function (t) { return t.date >= cur.start && t.date <= cur.end; }).sort(sortTx).slice(0, 5);
     $('#recent-panel').hidden = !rec.length;
     $('#recent').innerHTML = rec.map(function (t) { return txRow(t, true); }).join('');
+
+    // что ещё можно настроить
+    var setup = [];
+    if (anyTx && !Core.live(S.recurring).length) setup.push(['d-rec', '🔁', 'Регулярные платежи', 'Аренда, кредит, подписки: напомню за неделю до срока']);
+    if (anyTx && !cats().some(function (c) { return c.limit > 0; })) setup.push(['d-cats', '🎯', 'Лимиты на месяц', 'Задай, сколько готов тратить, например, на кафе. Предупрежу, если выйдешь за рамки']);
+    $('#setup-panel').hidden = !setup.length;
+    $('#setup').innerHTML = setup.map(function (x) {
+      return '<li class="row tap" data-open="' + x[0] + '" tabindex="0" role="button"><div class="ico" aria-hidden="true">' + x[1] + '</div><div class="row-main"><div class="row-title">' + x[2] + '</div><div class="row-sub">' + x[3] + '</div></div><span class="chev" aria-hidden="true">›</span></li>';
+    }).join('');
   }
-  function plural(n, a, b, c) { n = Math.abs(n) % 100; var d = n % 10; return n > 10 && n < 20 ? c : d === 1 ? a : d >= 2 && d <= 4 ? b : c; }
 
   function renderOps() {
-    var fs = [['all', 'Все'], ['income', 'Доходы'], ['mandatory', 'Обязательные'], ['optional', 'Можно было не тратить']];
+    var fs = [['all', 'Все'], ['income', 'Доходы'], ['mandatory', 'Обязательные'], ['optional', 'По желанию']];
     var html = fs.map(function (f) { return '<button class="fchip" data-kind="' + f[0] + '" aria-pressed="' + (filter.kind === f[0] && !filter.cat) + '">' + (f[0] === 'mandatory' ? '<i class="sw m"></i>' : f[0] === 'optional' ? '<i class="sw o"></i>' : f[0] === 'income' ? '<i class="sw i"></i>' : '') + f[1] + '</button>'; }).join('');
     if (filter.cat) { var fc = cat(filter.cat); html = '<button class="fchip" data-kind="all" aria-pressed="false">Все</button><button class="fchip" data-clearcat aria-pressed="true">' + esc(fc.emoji + ' ' + fc.name) + ' ✕</button>'; }
     $('#filters').innerHTML = html;
@@ -839,9 +936,9 @@ var Core = (function () {
     }).sort(sortTx);
     var sum = 0, sumInc = 0;
     list.forEach(function (t) { if (t.type === 'income') sumInc += t.amount; else sum += t.amount; });
-    $('#found').textContent = list.length ? list.length + ' ' + plural(list.length, 'операция', 'операции', 'операций') + (sum ? ', расходы ' + money(sum) : '') + (sumInc ? ', доходы ' + money(sumInc) : '') : '';
+    $('#found').textContent = list.length ? list.length + ' ' + plural(list.length, 'запись', 'записи', 'записей') + (sum ? ', расходы ' + money(sum) : '') + (sumInc ? ', доходы ' + money(sumInc) : '') : '';
     if (!list.length) {
-      $('#ops').innerHTML = '<p class="empty">' + (Core.live(S.tx).length ? 'Здесь ничего не нашлось. Попробуй другой месяц или сбрось фильтр.' : 'Пока пусто. Нажми «+», чтобы записать первую трату или доход.') + '</p>';
+      $('#ops').innerHTML = '<p class="empty">' + (Core.live(S.tx).length ? 'Здесь ничего не нашлось. Листай месяцы стрелками сверху или сбрось фильтр.' : 'Пока пусто. Нажми «+», чтобы записать первую трату или доход.') + '</p>';
       return;
     }
     var out = '', day = null, chunk = [];
@@ -864,7 +961,7 @@ var Core = (function () {
     barChart($('#c-months'), series, hasData);
     lineChart($('#c-save'), series, hasData);
     var lab = function (x) { return Core.periodLabel(x.period, today); };
-    $('#t-months').innerHTML = '<table><tr><th>Месяц</th><th>Доход</th><th>Обязат.</th><th>Можно не тратить</th></tr>' + series.map(function (x) { return '<tr><td>' + lab(x) + '</td><td>' + money(x.income) + '</td><td>' + money(x.mandatory) + '</td><td>' + money(x.optional) + '</td></tr>'; }).join('') + '</table>';
+    $('#t-months').innerHTML = '<table><tr><th>Месяц</th><th>Доход</th><th>Обязат.</th><th>По желанию</th></tr>' + series.map(function (x) { return '<tr><td>' + lab(x) + '</td><td>' + money(x.income) + '</td><td>' + money(x.mandatory) + '</td><td>' + money(x.optional) + '</td></tr>'; }).join('') + '</table>';
     $('#t-save').innerHTML = '<table><tr><th>Месяц</th><th>За месяц</th><th>Итого</th></tr>' + series.map(function (x) { return '<tr><td>' + lab(x) + '</td><td>' + money(x.balance, true) + '</td><td>' + money(x.cumulative, true) + '</td></tr>'; }).join('') + '</table>';
 
     var s = Core.summarize(S.tx, cur);
@@ -926,7 +1023,7 @@ var Core = (function () {
       var hit = el('rect', { x: L + gw * i, y: T, width: gw, height: ih, fill: 'transparent', tabindex: 0, role: 'button', 'aria-label': Core.periodLabel(x.period, today) }, svg);
       var show = function () {
         tip(wrap, cx / W * wrap.clientWidth, y(Math.max(x.income, x.expense)) / H * wrap.clientHeight,
-          '<b>' + esc(Core.periodLabel(x.period, today)) + '</b>' + tipRow('i', 'Доход', x.income) + tipRow('m', 'Обязательные', x.mandatory) + tipRow('o', 'Можно было не тратить', x.optional) +
+          '<b>' + esc(Core.periodLabel(x.period, today)) + '</b>' + tipRow('i', 'Доход', x.income) + tipRow('m', 'Обязательные', x.mandatory) + tipRow('o', 'По желанию', x.optional) +
           '<div style="border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);margin-top:4px;padding-top:4px"><span>Итог</span><span>' + money(x.balance, true) + '</span></div>');
       };
       hit.addEventListener('pointerenter', show); hit.addEventListener('focus', show); hit.addEventListener('click', show);
@@ -965,12 +1062,29 @@ var Core = (function () {
     });
   }
 
-  function renderMore() {
-    $('#sync-sub').textContent = meta.lastExport ? 'Файлом. Последний раз сохранял ' + Core.humanDate(Core.todayStr(new Date(meta.lastExport)), today).toLowerCase() : 'Файлом: с компьютера на телефон и обратно';
+  // ---------- страница настроек
+  var canShare = function () { return !!Native || (matchMedia('(pointer:coarse)').matches && !!navigator.canShare); };
+  function renderSet() {
+    renderSyncStatus();
+    renderRecList();
+    renderSettings();
+  }
+  function renderSyncStatus() {
+    var share = canShare();
+    $('#export-label').textContent = share ? 'Отправить файл' : 'Сохранить файл';
+    $('#flow-1').textContent = share ? 'Отправь файл' : 'Сохрани файл';
+    var parts = [];
+    if (meta.lastExport) parts.push((canShare() ? 'отправлял ' : 'сохранял ') + ago(meta.lastExport));
+    if (meta.lastImport) parts.push('загружал ' + ago(meta.lastImport));
+    $('#sync-status').textContent = parts.length ? 'Файл: ' + parts.join(', ') + '.' : 'На этом устройстве файл ещё не сохранял и не загружал.';
   }
 
   // ---------- навигация
-  function go(v) { view = v; window.scrollTo(0, 0); render(); }
+  function go(v, anchor) {
+    view = v; render();
+    var a = anchor && document.getElementById(anchor);
+    if (a) a.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+  }
   $$('.tab').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.view); }); });
   $('#period').addEventListener('click', function (e) {
     var b = e.target.closest('[data-step]');
@@ -979,16 +1093,21 @@ var Core = (function () {
   });
   document.addEventListener('click', function (e) {
     var t;
-    if ((t = e.target.closest('[data-go]'))) go(t.dataset.go);
+    if ((t = e.target.closest('[data-go]'))) go(t.dataset.go, t.dataset.anchor);
     if ((t = e.target.closest('[data-open]'))) openDialog(t.dataset.open);
     if ((t = e.target.closest('[data-close]'))) t.closest('dialog').close();
+    if ((t = e.target.closest('[data-add]'))) openTx(null, t.dataset.add);
     if ((t = e.target.closest('[data-tx]'))) openTx(S.tx.find(function (x) { return x.id === t.dataset.tx; }));
     if ((t = e.target.closest('[data-pay]'))) payRecurring(t.dataset.pay, t.dataset.date);
     if ((t = e.target.closest('[data-skip]'))) skipRecurring(t.dataset.skip, t.dataset.date);
     if ((t = e.target.closest('[data-cat]')) && t.classList.contains('cbar')) { filter = { kind: 'all', q: '', cat: t.dataset.cat }; $('#q').value = ''; go('ops'); }
   });
   document.addEventListener('keydown', function (e) {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row.tap')) { e.preventDefault(); e.target.click(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row.tap, label[role=button]')) {
+      e.preventDefault();
+      var inp = e.target.querySelector('input[type=file]');
+      (inp || e.target).click();
+    }
   });
   $('#filters').addEventListener('click', function (e) {
     var b = e.target.closest('.fchip'); if (!b) return;
@@ -1014,68 +1133,89 @@ var Core = (function () {
   }
 
   function openDialog(id) {
-    if (id === 'd-rec') renderRec();
+    if (id === 'd-rec') prepRecForm();
     if (id === 'd-cats') renderCatsEdit();
-    if (id === 'd-sync') renderSync();
-    if (id === 'd-set') renderSettings();
     var d = document.getElementById(id);
     if (!d.open) d.showModal();
   }
   $$('dialog').forEach(function (d) { d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); });
 
-  // ---------- добавление и правка
-  var txState = null; // { edit: tx | null, type, categoryId, mandTouched }
-  function openTx(t) {
-    txState = { edit: t || null, type: t ? t.type : 'expense', categoryId: t ? t.categoryId : null, mandTouched: !!t };
-    $('#tx-title').textContent = t ? 'Изменить' : 'Новая запись';
+  // ---------- добавление и правка записи
+  var txState = null; // { edit, type, categoryId, mand: null — как у категории, date }
+  function openTx(t, type) {
+    txState = { edit: t || null, type: t ? t.type : (type || 'expense'), categoryId: t ? t.categoryId : null, mand: t && t.type === 'expense' ? !!t.mandatory : null, date: t ? t.date : today };
+    $('#tx-title').textContent = t ? 'Изменить запись' : 'Новая запись';
     $('#tx-amount').value = t ? String(t.amount / 100).replace('.', ',') : '';
-    $('#tx-date').value = t ? t.date : today;
     $('#tx-note').value = t ? (t.note || '') : '';
-    $('#tx-mand').checked = t ? !!t.mandatory : false;
-    $('#tx-extra').open = false;
     $('#tx-del').hidden = !t;
-    $('#tx-save').hidden = !t;
     $('#tx-calc').textContent = ''; $('#tx-calc').classList.remove('err');
-    renderTxType();
+    renderTx();
     $('#d-tx').showModal();
+    $('#d-tx .sheet').scrollTop = 0;
     $('#tx-amount').focus();
   }
-  function renderTxType() {
+  function txMand() { return txState.mand != null ? txState.mand : txState.categoryId ? cat(txState.categoryId).mandatory : null; }
+  function renderTx() {
+    var inc = txState.type === 'income';
     $$('#d-tx [data-type]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.type === txState.type)); });
-    $('#tx-mand-wrap').hidden = txState.type === 'income';
     var chip = function (c) {
-      return '<button type="button" class="chip" data-pick="' + esc(c.id) + '" aria-pressed="' + (txState.edit && c.id === txState.categoryId) + '"><span class="e" aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.name) + '</button>';
+      return '<button type="button" class="chip" data-pick="' + esc(c.id) + '" aria-pressed="' + (c.id === txState.categoryId) + '"><span class="e" aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.name) + '</button>';
     };
-    var lead = txState.edit ? '' : '<p class="row-sub" style="margin-top:6px">Выбери категорию, и запись сохранится.</p>';
-    if (txState.type === 'income') {
-      $('#tx-cats').innerHTML = lead + '<div class="group-label"><i class="sw i"></i>Доходы</div><div class="chips">' + cats().filter(function (c) { return c.kind === 'income'; }).map(chip).join('') + '</div>';
+    if (inc) {
+      $('#tx-cats').innerHTML = '<span class="flabel">Откуда</span><div class="chips">' + cats().filter(function (c) { return c.kind === 'income'; }).map(chip).join('') + '</div>';
     } else {
       var ex = cats().filter(function (c) { return c.kind === 'expense'; });
-      $('#tx-cats').innerHTML = lead +
-        '<div class="group-label"><i class="sw m"></i>Обязательные</div><div class="chips">' + ex.filter(function (c) { return c.mandatory; }).map(chip).join('') + '</div>' +
-        '<div class="group-label"><i class="sw o"></i>Можно было не тратить</div><div class="chips">' + ex.filter(function (c) { return !c.mandatory; }).map(chip).join('') + '</div>';
+      $('#tx-cats').innerHTML = '<span class="flabel">На что</span>' +
+        '<div class="group-label" style="margin-top:0"><i class="sw m"></i>Обязательные</div><div class="chips">' + ex.filter(function (c) { return c.mandatory; }).map(chip).join('') + '</div>' +
+        '<div class="group-label"><i class="sw o"></i>По желанию</div><div class="chips">' + ex.filter(function (c) { return !c.mandatory; }).map(chip).join('') + '</div>';
     }
+    renderTxDate();
+    $('#tx-mand-wrap').hidden = inc;
+    var m = txMand();
+    $$('#d-tx [data-mand]').forEach(function (b) { b.setAttribute('aria-pressed', String(m != null && (b.dataset.mand === '1') === m)); });
+    renderTxSave();
+  }
+  function renderTxDate() {
+    var y = Core.addDays(today, -1), d = txState.date;
+    $$('#d-tx [data-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(Core.addDays(today, +b.dataset.day) === d)); });
+    var inp = $('#tx-date');
+    inp.value = d;
+    inp.classList.toggle('on', d !== today && d !== y);
+  }
+  function renderTxSave() {
+    var inc = txState.type === 'income', a = Core.parseAmount($('#tx-amount').value);
+    $('#tx-bar').classList.toggle('inc', inc);
+    $('#tx-save').textContent = txState.edit ? 'Сохранить' : 'Записать ' + (inc ? 'доход' : 'расход') + (a ? ' · ' + money(a) : '');
   }
   $('#d-tx').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-type]');
-    if (b) { txState.type = b.dataset.type; if (!txState.edit || cat(txState.categoryId).kind !== txState.type) txState.categoryId = null; renderTxType(); return; }
-    var p = e.target.closest('[data-pick]');
-    if (p) {
-      txState.categoryId = p.dataset.pick;
-      if (!txState.mandTouched) $('#tx-mand').checked = cat(p.dataset.pick).mandatory;
-      if (txState.edit) { $$('#tx-cats [data-pick]').forEach(function (c) { c.setAttribute('aria-pressed', String(c === p)); }); }
-      else saveTx();
+    var b;
+    if ((b = e.target.closest('[data-type]'))) {
+      txState.type = b.dataset.type;
+      if (txState.categoryId && cat(txState.categoryId).kind !== txState.type) txState.categoryId = null;
+      txState.mand = null; renderTx(); return;
     }
+    if ((b = e.target.closest('[data-pick]'))) {
+      txState.categoryId = b.dataset.pick;
+      if (!txState.edit) txState.mand = null; // новая запись: обязательность как у категории
+      $('#tx-calc').classList.contains('err') && /категор/.test($('#tx-calc').textContent) && ($('#tx-calc').textContent = '');
+      renderTx(); return;
+    }
+    if ((b = e.target.closest('[data-mand]'))) { txState.mand = b.dataset.mand === '1'; renderTx(); return; }
+    if ((b = e.target.closest('[data-day]'))) { txState.date = Core.addDays(today, +b.dataset.day); renderTxDate(); }
   });
-  $('#tx-mand').addEventListener('change', function () { txState.mandTouched = true; });
+  $('#tx-date').addEventListener('change', function (e) { if (Core.isDate(e.target.value)) txState.date = e.target.value; renderTxDate(); });
   $('#tx-amount').addEventListener('input', function (e) {
     var v = e.target.value, a = Core.parseAmount(v), c = $('#tx-calc');
     c.classList.remove('err');
     c.textContent = /[+\-−]/.test(v.replace(/^\s*-/, '')) && a ? '= ' + money(a) : '';
+    renderTxSave();
   });
   $('#tx-amount').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); if (txState.edit) saveTx(); else { var f = $('#tx-cats [data-pick]'); if (f) f.focus(); } }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (txState.categoryId) saveTx(); else { var f = $('#tx-cats [data-pick]'); if (f) f.focus(); }
   });
+  $('#tx-note').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveTx(); } });
   $('#tx-save').addEventListener('click', saveTx);
   function saveTx() {
     var amount = Core.parseAmount($('#tx-amount').value);
@@ -1086,12 +1226,16 @@ var Core = (function () {
       $('#tx-amount').focus();
       return;
     }
-    if (!txState.categoryId) { c.textContent = 'Выбери категорию'; c.classList.add('err'); return; }
-    var date = Core.isDate($('#tx-date').value) ? $('#tx-date').value : today;
+    if (!txState.categoryId) {
+      c.textContent = txState.type === 'income' ? 'Выбери, откуда доход' : 'Выбери категорию: на что потратил'; c.classList.add('err');
+      $('#d-tx .sheet').scrollTop = 0;
+      return;
+    }
+    var date = Core.isDate(txState.date) ? txState.date : today;
     var t = Object.assign({}, txState.edit || { id: uid(), createdAt: Date.now() }, {
       type: txState.type, amount: amount, date: date, categoryId: txState.categoryId,
       note: $('#tx-note').value.trim(),
-      mandatory: txState.type === 'expense' && (txState.mandTouched ? $('#tx-mand').checked : cat(txState.categoryId).mandatory)
+      mandatory: txState.type === 'expense' && !!txMand()
     });
     upsert('tx', t);
     $('#d-tx').close();
@@ -1124,28 +1268,32 @@ var Core = (function () {
     commit();
     toast('Пропущено в этот раз', function () { var cur2 = S.recurring.find(function (x) { return x.id === id; }); upsert('recurring', Object.assign({}, cur2, { skips: before })); commit(); });
   }
-  function renderRec() {
+  function renderRecList() {
     var list = Core.live(S.recurring);
     $('#rec-list').innerHTML = list.length ? list.map(function (r) {
       var c = cat(r.categoryId), nx = Core.nextOccurrence(r, today);
       return '<li class="row"><div class="ico ' + (r.type === 'income' ? 'k-i' : c.mandatory ? 'k-m' : 'k-o') + '" aria-hidden="true">' + esc(c.emoji) + '</div><div class="row-main"><div class="row-title">' + esc(r.name) + ', ' + money(r.amount) + '</div><div class="row-sub">' +
         (r.paused ? 'На паузе' : esc(Core.recurringText(r)) + (nx ? ', следующий ' + Core.humanDate(nx, today).toLowerCase() : '')) + '</div></div>' +
         '<button class="btn ghost" data-rpause="' + esc(r.id) + '">' + (r.paused ? 'Включить' : 'Пауза') + '</button><button class="icon-btn" data-rdel="' + esc(r.id) + '" aria-label="Удалить ' + esc(r.name) + '">✕</button></li>';
-    }).join('') : '<li class="empty" style="padding:12px 0">Пока ни одного. Добавь аренду, подписку или кредит ниже.</li>';
-    $('#rec-cat').innerHTML = '<optgroup label="Расходы">' + cats().filter(function (c) { return c.kind === 'expense'; }).map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.emoji + ' ' + c.name) + '</option>'; }).join('') + '</optgroup><optgroup label="Доходы">' + cats().filter(function (c) { return c.kind === 'income'; }).map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.emoji + ' ' + c.name) + '</option>'; }).join('') + '</optgroup>';
-    if (!$('#rec-date').value) $('#rec-date').value = today;
+    }).join('') : '<li class="row-sub" style="white-space:normal;padding:4px 0">Пока ни одного. <button class="link-btn" data-open="d-rec">Добавить первый платёж</button></li>';
+  }
+  function prepRecForm() {
+    var opt = function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.emoji + ' ' + c.name) + '</option>'; };
+    $('#rec-cat').innerHTML = '<optgroup label="Расходы">' + cats().filter(function (c) { return c.kind === 'expense'; }).map(opt).join('') + '</optgroup><optgroup label="Доходы">' + cats().filter(function (c) { return c.kind === 'income'; }).map(opt).join('') + '</optgroup>';
+    $('#rec-name').value = ''; $('#rec-amount').value = '';
+    $('#rec-date').value = today;
     $('#rec-err').textContent = '';
   }
   $('#rec-list').addEventListener('click', function (e) {
     var b;
     if ((b = e.target.closest('[data-rpause]'))) {
       var r = S.recurring.find(function (x) { return x.id === b.dataset.rpause; });
-      upsert('recurring', Object.assign({}, r, { paused: !r.paused })); commit(); renderRec();
+      upsert('recurring', Object.assign({}, r, { paused: !r.paused })); commit();
     }
     if ((b = e.target.closest('[data-rdel]'))) {
       var r2 = S.recurring.find(function (x) { return x.id === b.dataset.rdel; }), before = Object.assign({}, r2);
-      upsert('recurring', Object.assign({}, r2, { deleted: true })); commit(); renderRec();
-      toast('Платёж удалён', function () { upsert('recurring', Object.assign(before, { deleted: false })); commit(); if ($('#d-rec').open) renderRec(); });
+      upsert('recurring', Object.assign({}, r2, { deleted: true })); commit();
+      toast('Платёж удалён', function () { upsert('recurring', Object.assign(before, { deleted: false })); commit(); });
     }
   });
   $('#rec-form').addEventListener('submit', function (e) {
@@ -1156,18 +1304,18 @@ var Core = (function () {
     if (!Core.isDate(date)) { err.textContent = 'Выбери дату ближайшего платежа'; return; }
     var c = cat($('#rec-cat').value);
     upsert('recurring', { id: uid(), name: name, amount: amount, categoryId: c.id, type: c.kind === 'income' ? 'income' : 'expense', period: $('#rec-period').value, startDate: date, skips: [], paused: false });
-    $('#rec-name').value = ''; $('#rec-amount').value = '';
-    commit(); renderRec();
-    toast('Платёж добавлен');
+    $('#d-rec').close();
+    commit();
+    toast('Платёж добавлен: ' + name);
   });
 
   // ---------- категории
   function renderCatsEdit() {
-    var groups = [['m', 'Обязательные', function (c) { return c.kind === 'expense' && c.mandatory; }], ['o', 'Можно было не тратить', function (c) { return c.kind === 'expense' && !c.mandatory; }], ['i', 'Доходы', function (c) { return c.kind === 'income'; }]];
+    var groups = [['m', 'Обязательные', function (c) { return c.kind === 'expense' && c.mandatory; }], ['o', 'По желанию', function (c) { return c.kind === 'expense' && !c.mandatory; }], ['i', 'Доходы', function (c) { return c.kind === 'income'; }]];
     $('#cats-edit').innerHTML = groups.map(function (g) {
       return '<div class="cat-group"><h3><i class="sw ' + g[0] + '"></i>' + g[1] + '</h3>' + cats().filter(g[2]).map(function (c) {
         return '<div class="cat-edit" data-cid="' + esc(c.id) + '"><input class="emoji" data-f="emoji" value="' + esc(c.emoji) + '" maxlength="4" aria-label="Значок"><input data-f="name" value="' + esc(c.name) + '" maxlength="40" aria-label="Название"><button class="icon-btn" data-cdel aria-label="Удалить категорию ' + esc(c.name) + '">✕</button>' +
-          (c.kind === 'expense' ? '<div class="opts"><select data-f="mandatory" aria-label="Тип траты"><option value="1"' + (c.mandatory ? ' selected' : '') + '>Обязательная</option><option value="0"' + (c.mandatory ? '' : ' selected') + '>Можно было не тратить</option></select><input data-f="limit" inputmode="decimal" placeholder="Без лимита" aria-label="Лимит в месяц" value="' + (c.limit ? String(c.limit / 100).replace('.', ',') : '') + '"><span class="row-sub">' + esc(cur$()) + ' в месяц</span></div>' : '') + '</div>';
+          (c.kind === 'expense' ? '<div class="opts"><select data-f="mandatory" aria-label="Тип траты"><option value="1"' + (c.mandatory ? ' selected' : '') + '>Обязательная</option><option value="0"' + (c.mandatory ? '' : ' selected') + '>По желанию</option></select><input data-f="limit" inputmode="decimal" placeholder="Без лимита" aria-label="Лимит в месяц" value="' + (c.limit ? String(c.limit / 100).replace('.', ',') : '') + '"><span class="row-sub">' + esc(cur$()) + ' в месяц</span></div>' : '') + '</div>';
       }).join('') + '<button class="btn ghost" style="margin-top:6px;color:var(--ink)" data-cadd="' + g[0] + '">+ Добавить категорию</button></div>';
     }).join('');
   }
@@ -1195,11 +1343,7 @@ var Core = (function () {
     }
   });
 
-  // ---------- перенос файлом
-  function renderSync() {
-    $('#last-export').textContent = meta.lastExport ? 'Последний раз файл сохранён ' + Core.humanDate(Core.todayStr(new Date(meta.lastExport)), today).toLowerCase() + '.' : '';
-    $('#sync-msg').hidden = true;
-  }
+  // ---------- синхронизация файлом
   function download(name, text, type) {
     var blob = new Blob([text], { type: type });
     var a = document.createElement('a');
@@ -1207,51 +1351,69 @@ var Core = (function () {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
-  async function exportFile() {
-    var name = 'karman-' + today + '.json', text = JSON.stringify(Core.exportData(S));
-    var file = new File([text], name, { type: 'application/json' });
-    var mobile = matchMedia('(pointer:coarse)').matches;
-    try {
-      if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Карман: ' + today });
-      else download(name, text, 'application/json');
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-      download(name, text, 'application/json');
+  // Отдать файл: в приложении — системное «Поделиться», на телефоне в браузере — Web Share, на ПК — скачивание
+  async function shareFile(name, text, type, title) {
+    if (Native && Native.Filesystem && Native.Share) {
+      var w = await Native.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+      try { await Native.Share.share({ title: title, files: [w.uri], dialogTitle: title }); }
+      catch (e) { if (!/cancel/i.test(e && e.message || '')) throw e; return false; }
+      return true;
     }
-    meta.lastExport = Date.now(); saveMeta();
-    var m = $('#sync-msg'); m.hidden = false; m.classList.remove('err');
-    m.textContent = 'Файл ' + name + ' готов. Открой его на другом устройстве через «Загрузить файл».';
-    renderSync(); m.hidden = false; render();
+    var file = new File([text], name, { type: type });
+    if (canShare() && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: title }); return true; }
+      catch (e) { if (e && e.name === 'AbortError') return false; }
+    }
+    download(name, text, type);
+    return true;
+  }
+  async function exportFile() {
+    var name = 'karman-' + today + '.json', m = $('#sync-msg');
+    try {
+      var done = await shareFile(name, JSON.stringify(Core.exportData(S)), 'application/json', 'Карман: записи на ' + Core.humanDate(today, today).toLowerCase());
+      if (!done) return;
+      meta.lastExport = Date.now(); saveMeta();
+      m.classList.remove('err');
+      m.textContent = 'Файл ' + name + ' готов. На другом устройстве открой Настройки → «Загрузить файл» и выбери его.';
+    } catch (e) { m.classList.add('err'); m.textContent = 'Не получилось отправить файл: ' + (e && e.message || e); }
+    m.hidden = false;
+    render();
+  }
+  async function importFile(f) {
+    var data = Core.parseImport(await f.text());
+    var res = Core.merge(S, data);
+    S = res.state; save();
+    meta.lastImport = Date.now(); saveMeta();
+    cur = Core.periodOf(cur.start, startDay());
+    render();
+    var r = res.report;
+    return r.added || r.updated || r.removed
+      ? 'Готово. Добавлено: ' + r.added + ', обновлено: ' + r.updated + (r.removed ? ', удалено: ' + r.removed : '') + '.'
+      : 'Всё уже совпадает: новых записей в файле нет.';
   }
   $('#export').addEventListener('click', exportFile);
   $('#import').addEventListener('change', async function (e) {
     var f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     var m = $('#sync-msg'); m.hidden = false;
-    try {
-      var data = Core.parseImport(await f.text());
-      var res = Core.merge(S, data);
-      S = res.state; save();
-      cur = Core.periodOf(cur.start, startDay());
-      render();
-      var r = res.report;
-      m.classList.remove('err');
-      m.textContent = r.added || r.updated || r.removed
-        ? 'Готово. Добавлено: ' + r.added + ', обновлено: ' + r.updated + (r.removed ? ', удалено: ' + r.removed : '') + '.'
-        : 'Всё уже совпадает, новых записей в файле нет.';
-    } catch (err) { m.classList.add('err'); m.textContent = err.message; }
+    try { var text = await importFile(f); m.classList.remove('err'); m.textContent = text; renderSyncStatus(); }
+    catch (err) { m.classList.add('err'); m.textContent = err.message; }
   });
-  $('#csv').addEventListener('click', function () { download('karman-' + today + '.csv', Core.toCSV(S), 'text/csv;charset=utf-8'); toast('Таблица сохранена'); });
+  $('#csv').addEventListener('click', function () {
+    shareFile('karman-' + today + '.csv', Core.toCSV(S), 'text/csv;charset=utf-8', 'Карман: таблица').then(function (ok) { if (ok) toast('Таблица готова'); }, function (e) { toast('Не получилось: ' + (e && e.message || e)); });
+  });
 
   // ---------- настройки
   var CURS = ['₽', '$', '€', '₸', 'Br', '₴', '₾', '֏', 'сўм'];
+  function curChips(selected) { return CURS.map(function (c) { return '<button type="button" class="chip" data-cur="' + esc(c) + '" aria-pressed="' + (c === selected) + '">' + esc(c) + '</button>'; }).join(''); }
   function renderSettings() {
-    $('#cur-chips').innerHTML = CURS.map(function (c) { return '<button class="chip" data-cur="' + esc(c) + '" aria-pressed="' + (c === cur$()) + '">' + esc(c) + '</button>'; }).join('');
+    $('#cur-chips').innerHTML = curChips(cur$());
     $('#set-cur').value = cur$();
     $('#set-day').value = startDay();
     $$('#set-theme button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === (S.settings.theme || 'auto'))); });
+    $('#app-ver').textContent = ' Версия ' + VERSION + (Native ? ', Android' : '') + '.';
   }
-  function setSetting(patch) { S.settings = Object.assign({}, S.settings, patch, { updatedAt: stamp() }); commit(); renderSettings(); }
+  function setSetting(patch) { S.settings = Object.assign({}, S.settings, patch, { updatedAt: stamp() }); commit(); }
   $('#cur-chips').addEventListener('click', function (e) { var b = e.target.closest('[data-cur]'); if (b) setSetting({ currency: b.dataset.cur }); });
   $('#set-cur').addEventListener('change', function (e) { var v = e.target.value.trim(); if (v) setSetting({ currency: v }); else renderSettings(); });
   $('#set-day').addEventListener('change', function (e) {
@@ -1262,16 +1424,66 @@ var Core = (function () {
   });
   $('#set-theme').addEventListener('click', function (e) { var b = e.target.closest('[data-theme]'); if (b) setSetting({ theme: b.dataset.theme }); });
   $('#wipe').addEventListener('click', function () { $('#d-wipe').showModal(); });
-  $('#wipe-export').addEventListener('click', exportFile);
+  $('#wipe-export').addEventListener('click', function () { $('#d-wipe').close(); exportFile(); });
   $('#wipe-yes').addEventListener('click', function () {
-    S = Core.initialState(); meta = {}; save(); saveMeta();
+    S = Core.initialState(); meta = { hello: 1 }; save(); saveMeta();
     cur = Core.periodOf(today, 1);
-    $('#d-wipe').close(); $('#d-set').close(); go('home');
+    $('#d-wipe').close(); go('home');
     toast('Все данные на этом устройстве удалены');
   });
 
-  render();
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // ---------- первый запуск
+  var helloCur = '₽';
+  function openHello() {
+    helloCur = cur$();
+    $('#hello-cur').innerHTML = curChips(helloCur);
+    $('#d-hello').showModal();
+  }
+  $('#hello-cur').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cur]'); if (!b) return;
+    helloCur = b.dataset.cur; $('#hello-cur').innerHTML = curChips(helloCur);
+  });
+  $('#hello-ok').addEventListener('click', function () {
+    var d = Math.round(+$('#hello-day').value);
+    var patch = { currency: helloCur };
+    if (d >= 1 && d <= 31) patch.monthStartDay = d;
+    setSetting(patch);
+    cur = Core.periodOf(today, startDay());
+    $('#d-hello').close(); render();
+  });
+  $('#d-hello').addEventListener('close', function () { meta.hello = 1; saveMeta(); });
+  $('#hello-import').addEventListener('change', async function (e) {
+    var f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { var text = await importFile(f); $('#d-hello').close(); toast(text); }
+    catch (err) { toast(err.message); }
+  });
+
+  // ---------- Android: кнопка «Назад»
+  if (Native && Native.App) {
+    Native.App.addListener('backButton', function () {
+      var open = $$('dialog[open]');
+      if (open.length) { open[open.length - 1].close(); return; }
+      if (view !== 'home') { go('home'); return; }
+      Native.App.exitApp();
+    });
+  }
+
+  // ---------- старт
+  function boot() {
+    render();
+    if (Native && Native.SplashScreen) Native.SplashScreen.hide().catch(noop);
+    if (fresh && !meta.hello) openHello();
+  }
+  if (Native && Native.Preferences && fresh) {
+    // localStorage пуст — возможно, его стёр WebView: поднимаем копию из нативного хранилища
+    Native.Preferences.get({ key: KEY }).then(function (r) {
+      if (!r || !r.value) return;
+      var s = JSON.parse(r.value);
+      if (s && s.categories) { S = s; fresh = false; localStorage.setItem(KEY, r.value); }
+    }).catch(noop).then(boot);
+  } else boot();
+  if (!Native && 'serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(noop);
 })();
 </script>
 </body>

@@ -2,3 +2,10 @@ CLAUDE.md
 .claude/
 node_modules/
 *.log
+www/
+/android/app/release/
+/android/keystore.properties
+*.jks
+*.keystore
+*.apk
+dist/

@@ -1,0 +1,28 @@
+{
+  "name": "karman",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Karman: offline income and expense tracker (web + Android)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node tests.mjs",
+    "web": "node scripts/build-web.mjs",
+    "android:sync": "node scripts/build-web.mjs && npx cap sync android",
+    "android:apk": "npm run android:sync && pwsh -NoProfile -File scripts/build-apk.ps1"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/preferences": "9.0.2",
+    "@capacitor/share": "9.0.2",
+    "@capacitor/splash-screen": "9.0.2",
+    "@capacitor/status-bar": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.1.0"
+  }
+}
