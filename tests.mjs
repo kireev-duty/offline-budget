@@ -217,4 +217,25 @@ test('dailyLeft: per day until end of period, rounded down to whole money', () =
   eq(C.dailyLeft(2100000, '2026-12-20', p.end), { days: 21, perDay: 100000 });
 });
 
+test('isNewer: release tag vs installed version', () => {
+  assert.equal(C.isNewer('v1.2.0', '1.1.0'), true);
+  assert.equal(C.isNewer('1.1.10', '1.1.9'), true);   // числа, не строки
+  assert.equal(C.isNewer('v2.0.0', '1.99.99'), true);
+  assert.equal(C.isNewer('v1.1.0', '1.1.0'), false);
+  assert.equal(C.isNewer('1.0.9', '1.1.0'), false);
+  assert.equal(C.isNewer('1.2', '1.1.5'), true);       // недостающая часть = 0
+  assert.equal(C.isNewer('', '1.1.0'), false);
+  assert.equal(C.isNewer(undefined, '1.1.0'), false);
+  assert.equal(C.isNewer('latest', '1.1.0'), false);
+});
+
+test('version is the same in index.html, package.json and the APK', () => {
+  const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+  const ui = html.match(/VERSION = '([^']+)'/)[1];
+  assert.equal(ui, pkg, 'VERSION in index.html must match package.json');
+  assert.match(pkg, /^\d+\.\d+\.\d+$/);
+  // versionCode = major*10000 + minor*100 + patch: minor и patch должны влезать в 0..99
+  pkg.split('.').slice(1).forEach(x => assert.ok(+x < 100, 'minor/patch must be < 100'));
+});
+
 console.log(`\n${n} tests passed`);

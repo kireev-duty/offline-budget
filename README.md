@@ -31,6 +31,8 @@ Interface is in Russian; all strings live in `index.html`.
 **Android.** Скачай `karman-*.apk` из [последнего релиза](https://github.com/kireev-duty/offline-budget/releases/latest)
 и открой его. Телефон попросит разрешить установку из этого источника (Telegram, браузер или «Файлы») — разреши.
 Приложение то же, что на сайте, плюс «Отправить файл» открывает обычное меню «Поделиться», а кнопка «Назад» работает как ждёшь.
+Обновления: раз в 12 часов, если есть интернет, приложение смотрит последний релиз на GitHub и показывает на главной «Вышла версия… Скачать».
+Новый APK ставится поверх, записи остаются. Проверить вручную: Настройки → «Проверить обновление». Работает с версии 1.2.0, а 1.1.0 обнови один раз вручную.
 
 **Компьютер, iPhone и любой браузер.**
 
@@ -52,7 +54,8 @@ Interface is in Russian; all strings live in `index.html`.
 | Расчёты (месяц, лимиты, регулярные, слияние файлов) | функции `Core` в `<script id="core">` — без DOM, покрыты тестами |
 | Офлайн-кэш | `sw.js`: после правок подними `VERSION`, чтобы у всех обновилось |
 
-Собрать APK (нужны Node 22+, JDK 21, Android SDK): `npm ci`, затем `npm run android:apk`.
+Собрать APK (нужны Node 22+, JDK 21, Android SDK): `npm ci`, затем `npm run android:apk` → `dist/karman-<версия>.apk`.
+Версия одна на всё: поменяй `version` в `package.json` и `VERSION` в `index.html` (тест проверит, что они совпадают), `versionCode` для Android считается из неё сам.
 Веб-файлы копируются в `www/`, Capacitor кладёт их в `android/`. Иконки — `node scripts/make-assets.mjs` и `npx capacitor-assets generate --android`.
 Подпись берётся из `../offline-budget-signing/keystore.properties` (или путь в `KARMAN_SIGNING`); без него получится неподписанный APK.
 

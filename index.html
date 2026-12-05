@@ -106,6 +106,10 @@ h1,h2,h3,p{margin:0}
 .panel h2{font-size:17px;font-weight:650;margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .hint{background:var(--surface);border-radius:20px;padding:16px 18px;margin-top:6px;border:1.5px dashed var(--line);color:var(--muted)}
 .hint b{color:var(--ink)}
+.upd{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--inc);border-radius:20px;padding:12px 8px 12px 16px;margin-top:6px}
+.upd-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.upd-text span{color:var(--muted);font-size:13px}
+.upd .btn.primary{background:var(--inc-text);border-color:var(--inc-text);color:#fff;min-height:44px}
 .rows{list-style:none;margin:0;padding:0}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .rows .row:first-child{border-top:0}
@@ -294,6 +298,7 @@ dialog[open]{animation:sheet .22s ease-out}
       </div>
       <p class="warn" id="hero-warn" hidden></p>
     </div>
+    <div class="upd" id="upd" role="status" hidden></div>
     <div class="hint" id="hint" hidden></div>
     <section class="panel" id="due-panel" hidden><h2>Скоро платить</h2><ul class="rows" id="due"></ul></section>
     <section class="panel" id="split-panel" hidden>
@@ -380,6 +385,7 @@ dialog[open]{animation:sheet .22s ease-out}
       <h2>Данные</h2>
       <ul class="rows menu">
         <li class="row tap" id="csv" tabindex="0" role="button"><div class="ico" aria-hidden="true">📊</div><div class="row-main"><div class="row-title">Таблица для Excel</div><div class="row-sub">Все записи в файле CSV</div></div><span class="chev" aria-hidden="true">›</span></li>
+        <li class="row tap" id="upd-check" tabindex="0" role="button" hidden><div class="ico" aria-hidden="true">🔄</div><div class="row-main"><div class="row-title">Проверить обновление</div><div class="row-sub" id="upd-sub"></div></div><span class="chev" aria-hidden="true">›</span></li>
         <li class="row tap" id="wipe" tabindex="0" role="button"><div class="ico" aria-hidden="true">🗑️</div><div class="row-main"><div class="row-title" style="color:var(--danger)">Удалить все данные</div><div class="row-sub">С этого устройства. Перед этим можно сохранить файл</div></div><span class="chev" aria-hidden="true">›</span></li>
       </ul>
     </section>
@@ -608,6 +614,17 @@ var Core = (function () {
     var days = diffDays(today, end) + 1;
     return days > 0 && balance > 0 ? { days: days, perDay: Math.floor(balance / days / 100) * 100 } : null;
   }
+  // Версия a (тег релиза, можно с «v») новее установленной b?
+  function isNewer(a, b) {
+    var re = /^v?\d+(\.\d+)*$/;
+    if (!re.test(String(a)) || !re.test(String(b))) return false;
+    var x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number);
+    for (var i = 0; i < Math.max(x.length, y.length); i++) {
+      var d = (x[i] || 0) - (y[i] || 0);
+      if (d) return d > 0;
+    }
+    return false;
+  }
   function monthlySeries(txs, n, today, startDay) {
     var cur = periodOf(today, startDay), out = [], cum = 0;
     for (var k = n - 1; k >= 0; k--) {
@@ -735,7 +752,7 @@ var Core = (function () {
     pad: pad, ymd: ymd, parse: parse, addDays: addDays, diffDays: diffDays, weekday: weekday, todayStr: todayStr, isDate: isDate, dim: dim,
     periodOf: periodOf, shiftPeriod: shiftPeriod, periodLabel: periodLabel, humanDate: humanDate, shortDate: shortDate, MONTHS_SHORT: MONTHS_SHORT,
     parseAmount: parseAmount, formatMoney: formatMoney, shortMoney: shortMoney, niceScale: niceScale,
-    live: live, summarize: summarize, limitsStatus: limitsStatus, dailyLeft: dailyLeft, monthlySeries: monthlySeries,
+    live: live, summarize: summarize, limitsStatus: limitsStatus, dailyLeft: dailyLeft, isNewer: isNewer, monthlySeries: monthlySeries,
     occurrences: occurrences, nextOccurrence: nextOccurrence, dueRecurring: dueRecurring, recurringText: recurringText,
     initialState: initialState, merge: merge, exportData: exportData, parseImport: parseImport, toCSV: toCSV
   };
@@ -745,7 +762,7 @@ var Core = (function () {
 <script>
 (function () {
   'use strict';
-  var KEY = 'karman.v1', META = 'karman.meta', VERSION = '1.1.0';
+  var KEY = 'karman.v1', META = 'karman.meta', VERSION = '1.2.0';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -882,6 +899,12 @@ var Core = (function () {
       hint.hidden = false;
       hint.innerHTML = 'Записи есть только на этом устройстве. Сохрани копию или перенеси их на другое устройство. <button class="link-btn" data-go="set" data-anchor="sync">Синхронизация</button>';
     } else hint.hidden = true;
+
+    // вышла новая версия APK
+    var u = meta.upd, showUpd = !!(Native && u && Core.isNewer(u.v, VERSION) && !(meta.updLater > Date.now() - 3 * 864e5));
+    $('#upd').hidden = !showUpd;
+    if (showUpd) $('#upd').innerHTML = '<div class="upd-text"><b>Вышла версия ' + esc(u.v) + '</b><span>Установи поверх, записи останутся</span></div>' +
+      '<button type="button" class="btn primary" id="upd-get">Скачать</button><button type="button" class="icon-btn" id="upd-later" aria-label="Напомнить через 3 дня">✕</button>';
 
     // скоро платить
     var due = Core.dueRecurring(S.recurring, S.tx, today, 7);
@@ -1100,6 +1123,9 @@ var Core = (function () {
     if ((t = e.target.closest('[data-tx]'))) openTx(S.tx.find(function (x) { return x.id === t.dataset.tx; }));
     if ((t = e.target.closest('[data-pay]'))) payRecurring(t.dataset.pay, t.dataset.date);
     if ((t = e.target.closest('[data-skip]'))) skipRecurring(t.dataset.skip, t.dataset.date);
+    if (e.target.closest('#upd-get') && meta.upd) location.href = meta.upd.url;
+    if (e.target.closest('#upd-later')) { meta.updLater = Date.now(); saveMeta(); render(); }
+    if (e.target.closest('#upd-check')) checkUpdate(true);
     if ((t = e.target.closest('[data-cat]')) && t.classList.contains('cbar')) { filter = { kind: 'all', q: '', cat: t.dataset.cat }; $('#q').value = ''; go('ops'); }
   });
   document.addEventListener('keydown', function (e) {
@@ -1118,7 +1144,7 @@ var Core = (function () {
   $('#q').addEventListener('input', function (e) { filter.q = e.target.value; renderOps(); });
   $('#range').addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b) { range = +b.dataset.n; renderCharts(); } });
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (view === 'charts') renderCharts(); }, 150); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && Core.todayStr() !== today) render(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (Core.todayStr() !== today) render(); checkUpdate(); });
 
   // ---------- тост с отменой
   var toastTimer;
@@ -1412,6 +1438,8 @@ var Core = (function () {
     $('#set-day').value = startDay();
     $$('#set-theme button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === (S.settings.theme || 'auto'))); });
     $('#app-ver').textContent = ' Версия ' + VERSION + (Native ? ', Android' : '') + '.';
+    $('#upd-check').hidden = !Native;
+    $('#upd-sub').textContent = 'Сейчас ' + VERSION + (meta.updCheck ? ', проверял ' + ago(meta.updCheck) : '');
   }
   function setSetting(patch) { S.settings = Object.assign({}, S.settings, patch, { updatedAt: stamp() }); commit(); }
   $('#cur-chips').addEventListener('click', function (e) { var b = e.target.closest('[data-cur]'); if (b) setSetting({ currency: b.dataset.cur }); });
@@ -1459,6 +1487,31 @@ var Core = (function () {
     catch (err) { toast(err.message); }
   });
 
+  // ---------- Android: обновления. Раз в 12 часов смотрим последний релиз на GitHub
+  var RELEASES = 'https://api.github.com/repos/kireev-duty/offline-budget/releases/latest';
+  var checking = false;
+  function checkUpdate(manual) {
+    if (!Native || !window.fetch || checking) return;
+    if (!manual && meta.updCheck > Date.now() - 12 * 36e5) return;
+    checking = true;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    fetch(RELEASES, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rel) {
+        var apk = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
+        var url = apk ? apk.browser_download_url : rel.html_url;
+        if (!/^https:\/\/github\.com\/kireev-duty\/offline-budget\//.test(url || '')) throw new Error('bad url');
+        meta.updCheck = Date.now();
+        meta.upd = { v: String(rel.tag_name).replace(/^v/, ''), url: url };
+        if (manual) meta.updLater = 0;
+        saveMeta(); render();
+        if (manual) toast(Core.isNewer(meta.upd.v, VERSION) ? 'Вышла версия ' + meta.upd.v + ': кнопка «Скачать» на главной' : 'У тебя последняя версия');
+      })
+      .catch(function () { if (manual) toast('Не получилось проверить: нет интернета или GitHub недоступен'); })
+      .then(function () { clearTimeout(timer); checking = false; });
+  }
+
   // ---------- Android: кнопка «Назад»
   if (Native && Native.App) {
     Native.App.addListener('backButton', function () {
@@ -1474,6 +1527,7 @@ var Core = (function () {
     render();
     if (Native && Native.SplashScreen) Native.SplashScreen.hide().catch(noop);
     if (fresh && !meta.hello) openHello();
+    checkUpdate();
   }
   if (Native && Native.Preferences && fresh) {
     // localStorage пуст — возможно, его стёр WebView: поднимаем копию из нативного хранилища
