@@ -6,6 +6,7 @@
 Splits spending into *must-pay* and *optional*, tracks monthly limits per category,
 reminds you about recurring payments and subtracts the unpaid ones from what is left until payday, supports two paydays a month (advance and salary), suggests your frequent expenses, sums up each month and draws charts. The Android app adds an evening reminder and home screen shortcuts. Use it in the browser (PWA) or as an Android app (APK),
 move data between devices with a file. Everything is stored on your device only.
+In a regular browser tab the website shows a demo that saves nothing: install the app, or tap «Вести учёт здесь», to keep your own records.
 Plain HTML/CSS/JS, no libraries, no build step for the web version; the APK wraps the same page with Capacitor.
 Interface is in Russian; all strings live in `index.html`.
 
@@ -47,6 +48,8 @@ Interface is in Russian; all strings live in `index.html`.
 2. Компьютер: значок «Установить» в адресной строке. Телефон: меню → «Добавить на главный экран» / «Установить приложение».
 3. Дальше Карман открывается с иконки и работает без интернета.
 
+В обычной вкладке сайт показывает пример и ничего не сохраняет. Свой учёт — в установленном приложении,
+а если ставить не хочется, кнопка «Вести учёт здесь» над примером.
 Данные лежат в памяти браузера на этом устройстве. Время от времени сохраняй файл: это и перенос, и резервная копия.
 
 ## Переделать под себя

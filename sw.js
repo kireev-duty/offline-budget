@@ -1,6 +1,6 @@
 // Офлайн: держим файлы приложения в кэше, отдаём из кэша, в фоне обновляем.
 // Поменял файлы — подними VERSION, чтобы старый кэш удалился.
-const VERSION = 'karman-v5';
+const VERSION = 'karman-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {

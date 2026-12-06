@@ -127,6 +127,11 @@ button.tile:active{transform:scale(.98)}
 .hint{background:var(--surface);border-radius:20px;padding:16px 18px;margin-top:6px;border:1.5px dashed var(--line);color:var(--muted)}
 .hint b{color:var(--ink)}
 .hint.bad{border:1.5px solid var(--danger);color:var(--ink)}
+.demo{background:var(--surface);border:1.5px solid var(--mand);border-radius:20px;padding:14px 16px;margin:0 0 12px}
+.demo p{margin:0;line-height:1.45}
+.demo-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.demo-how{margin-top:10px!important;color:var(--muted)}
+.demo-how a{color:var(--mand);font-weight:600}
 .hint.bad b{color:var(--danger)}
 .upd{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--inc);border-radius:20px;padding:12px 8px 12px 16px;margin-top:6px}
 .upd-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -306,6 +311,11 @@ dialog[open]{animation:sheet .22s ease-out}
 </nav>
 
 <main class="app">
+  <div class="demo" id="demo" role="region" aria-label="Пример" hidden>
+    <p><b>Это пример:</b> записи здесь не сохраняются. Свой учёт — в приложении.</p>
+    <div class="demo-act"><button class="btn primary" id="demo-install">Установить</button><button class="btn" id="demo-here">Вести учёт здесь</button></div>
+    <p class="demo-how" id="demo-how" hidden></p>
+  </div>
   <div class="period" id="period">
     <button class="icon-btn" data-step="-1" aria-label="Предыдущий месяц"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
     <div class="period-title"><h1 id="period-label" style="font-size:inherit"></h1><button class="link-btn" id="period-now" hidden>Сейчас</button></div>
@@ -801,6 +811,46 @@ var Core = (function () {
       settings: { currency: DEFAULTS.currency, monthStartDay: DEFAULTS.monthStartDay, advanceDay: 0, theme: 'auto', updatedAt: 0 }
     };
   }
+  // Пример для сайта: три месяца до today, ничего не сохраняется. Случайность с постоянным зерном — пример одинаковый
+  function demoState(today) {
+    var s = initialState(), seed = 7, n = 0;
+    var rnd = function (a, b) { seed = (seed * 16807) % 2147483647; return a + (seed % (b - a + 1)); };
+    var catOf = {};
+    s.categories.forEach(function (c) { catOf[c.id] = c; });
+    var tx = function (date, cat, rub, note, rec) {
+      var c = catOf[cat], t = { id: 'demo-t' + (++n), createdAt: n, updatedAt: 1, type: c.kind, amount: rub * 100, date: date, categoryId: cat, note: note || '', mandatory: c.kind === 'expense' && c.mandatory };
+      if (rec) { t.recurringId = rec.id; t.recurringDate = date; }
+      s.tx.push(t);
+      return t;
+    };
+    var p0 = parse(today), first = addMonths(p0.y, p0.m, -2), from = ymd(first.y, first.m, 1);
+    // регулярные: аренда 3-го, подписка 15-го, связь — через три дня от сегодня, чтобы было «скоро платить»
+    var soon = parse(addDays(today, 3));
+    var rec = [
+      ['demo-r1', 'Аренда', 'c-home', 30000, from.slice(0, 8) + '03'],
+      ['demo-r2', 'Музыка и кино', 'c-subs', 399, from.slice(0, 8) + '15'],
+      ['demo-r3', 'Мобильная связь', 'c-phone', 650, ymd(first.y, first.m, Math.min(soon.d, dim(first.y, first.m)))]
+    ].map(function (r) { return { id: r[0], name: r[1], categoryId: r[2], amount: r[3] * 100, type: 'expense', period: 'month', startDate: r[4], skips: [], paused: false, updatedAt: 1 }; });
+    s.recurring = rec;
+    rec.forEach(function (r) { occurrences(r, from, today).forEach(function (d) { if (d < today) tx(d, r.categoryId, r.amount / 100, r.name, r); }); });
+    for (var d = from; d <= today; d = addDays(d, 1)) {
+      var day = parse(d).d, wd = weekday(d);
+      if (day === 5) tx(d, 'c-salary', 82000, 'зарплата');
+      if (wd <= 5 && rnd(0, 9) < 4) tx(d, 'c-cafe', 250, 'кофе');
+      if (rnd(0, 9) < 3) tx(d, 'c-food', rnd(8, 28) * 100, 'продукты');
+      if (wd === 1) tx(d, 'c-transport', 1000, 'проездной');
+      if (wd >= 5 && rnd(0, 9) < 3) tx(d, 'c-cafe', rnd(6, 16) * 100, wd === 5 ? 'доставка' : 'обед');
+      if (wd === 6 && rnd(0, 9) < 3) tx(d, 'c-fun', rnd(5, 20) * 100, 'кино');
+    }
+    tx(addDays(from, 40), 'c-side', 12000, 'сайт для знакомых');
+    tx(addDays(from, 25), 'c-clothes', 4500, 'кроссовки');
+    // лимит на кафе примерно на 85%, чтобы показать оранжевую полосу
+    var cur = periodOf(today, 1), spent = 0;
+    if (!s.tx.some(function (t) { return t.categoryId === 'c-cafe' && t.date >= cur.start; })) tx(today, 'c-cafe', 250, 'кофе');
+    s.tx.forEach(function (t) { if (t.categoryId === 'c-cafe' && t.date >= cur.start) spent += t.amount; });
+    catOf['c-cafe'].limit = Math.ceil(spent / 0.85 / 10000) * 10000;
+    return s;
+  }
   function newer(a, b) { // a новее b?
     var ua = a.updatedAt || 0, ub = b.updatedAt || 0;
     if (ua !== ub) return ua > ub;
@@ -869,7 +919,7 @@ var Core = (function () {
     live: live, summarize: summarize, limitsStatus: limitsStatus, dailyLeft: dailyLeft, isNewer: isNewer, nextPayday: nextPayday,
     upcomingRecurring: upcomingRecurring, frequentPicks: frequentPicks, noteHints: noteHints, periodSummary: periodSummary, monthlySeries: monthlySeries,
     occurrences: occurrences, nextOccurrence: nextOccurrence, dueRecurring: dueRecurring, recurringText: recurringText,
-    initialState: initialState, merge: merge, exportData: exportData, parseImport: parseImport, toCSV: toCSV
+    initialState: initialState, demoState: demoState, merge: merge, exportData: exportData, parseImport: parseImport, toCSV: toCSV
   };
 })();
 </script>
@@ -877,7 +927,7 @@ var Core = (function () {
 <script>
 (function () {
   'use strict';
-  var KEY = 'karman.v1', META = 'karman.meta', VERSION = '1.4.0';
+  var KEY = 'karman.v1', META = 'karman.meta', VERSION = '1.4.1';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -908,11 +958,17 @@ var Core = (function () {
   function loadMeta() { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch (e) { return {}; } }
   var fresh = !localStorage.getItem(KEY);
   var S = load(), meta = loadMeta(), lastStamp = 0;
+  // Сайт в обычной вкладке без своих записей — пример, который ничего не сохраняет.
+  // Установленное приложение (APK, PWA) и те, у кого записи уже есть, работают как обычно
+  var installed = !!Native || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var demo = !installed && fresh && !meta.web;
+  if (demo) S = Core.demoState(Core.todayStr());
   // плашка про отложенную копию держится, пока не загрузят файл
   if (brokenStore) { meta.brokenOk = false; try { localStorage.setItem(META, JSON.stringify(meta)); } catch (e) { /* не страшно */ } }
   else if (meta.brokenOk === false) brokenStore = true;
   function stamp() { lastStamp = Math.max(Date.now(), lastStamp + 1); return lastStamp; }
   function save() {
+    if (demo) return true;
     var j = JSON.stringify(S);
     try { localStorage.setItem(KEY, j); }
     catch (e) {
@@ -923,7 +979,7 @@ var Core = (function () {
     if (Native && Native.Preferences) Native.Preferences.set({ key: KEY, value: j }).catch(noop);
     return true;
   }
-  function saveMeta() { localStorage.setItem(META, JSON.stringify(meta)); }
+  function saveMeta() { if (!demo) localStorage.setItem(META, JSON.stringify(meta)); }
   function upsert(col, obj) {
     obj.updatedAt = stamp();
     var i = S[col].findIndex(function (x) { return x.id === obj.id; });
@@ -931,7 +987,11 @@ var Core = (function () {
   }
   function commit() { var ok = save(); render(); remindSoon(); return ok; }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(noop);
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { S = load(); render(); } });
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY) return;
+    if (demo) { location.reload(); return; } // в соседней вкладке начали вести учёт
+    S = load(); render();
+  });
 
   // ---------- состояние экрана
   var today = Core.todayStr();
@@ -1709,6 +1769,7 @@ var Core = (function () {
   }
   async function importFile(f) {
     var data = Core.parseImport(await f.text());
+    if (demo) leaveDemo(); // загружают свои записи — пример больше не нужен
     var res = Core.merge(S, data), snap = JSON.stringify(S), wasBroken = brokenStore;
     S = res.state;
     if (!save()) { S = JSON.parse(snap); throw new Error('Не хватило памяти, файл не загружен.'); }
@@ -1773,6 +1834,10 @@ var Core = (function () {
   $('#wipe').addEventListener('click', function () { $('#d-wipe').showModal(); });
   $('#wipe-export').addEventListener('click', function () { $('#d-wipe').close(); exportFile(); });
   $('#wipe-yes').addEventListener('click', function () {
+    if (!installed) { // на сайте после удаления снова показываем пример
+      try { localStorage.removeItem(KEY); localStorage.removeItem(META); } catch (e) { /* не страшно */ }
+      location.reload(); return;
+    }
     S = Core.initialState(); meta = { hello: 1 }; save(); saveMeta();
     cur = Core.periodOf(today, 1);
     $('#d-wipe').close(); go('home');
@@ -1907,11 +1972,33 @@ var Core = (function () {
     });
   }
 
+  // ---------- пример на сайте
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+  window.addEventListener('appinstalled', function () { installEvt = null; toast('Карман установлен. Открывай его с иконки: там записи сохраняются'); });
+  function leaveDemo() {
+    demo = false; meta = { web: 1 }; S = Core.initialState();
+    save(); saveMeta();
+    cur = Core.periodOf(today, startDay());
+    $('#demo').hidden = true;
+    render();
+  }
+  $('#demo-here').addEventListener('click', function () { leaveDemo(); go('home'); openHello(); });
+  $('#demo-install').addEventListener('click', function () {
+    if (installEvt) { installEvt.prompt(); installEvt = null; return; }
+    var ua = navigator.userAgent, how = $('#demo-how');
+    if (/android/i.test(ua)) how.innerHTML = 'Скачай <a href="https://github.com/kireev-duty/offline-budget/releases/latest">APK из последнего релиза</a> и открой его. Или меню браузера → «Установить приложение».';
+    else if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) how.textContent = 'В Safari нажми «Поделиться» → «На экран Домой», потом открой Карман с иконки.';
+    else how.textContent = 'Нажми значок установки справа в адресной строке (Chrome, Edge, Яндекс Браузер) или меню → «Установить Карман». В Firefox установки нет: нажми «Вести учёт здесь».';
+    how.hidden = false;
+  });
+
   // ---------- старт
   function boot() {
+    $('#demo').hidden = !demo;
     render();
     if (Native && Native.SplashScreen) Native.SplashScreen.hide().catch(noop);
-    if (fresh && !meta.hello) openHello();
+    if (fresh && !meta.hello && !demo) openHello();
     else if (Native && Native.App && Native.App.getLaunchUrl) Native.App.getLaunchUrl().then(function (r) { openFromUrl(r && r.url); }).catch(noop);
     checkUpdate();
     remindSoon();

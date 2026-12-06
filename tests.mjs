@@ -340,6 +340,26 @@ test('isNewer: release tag vs installed version', () => {
   assert.equal(C.isNewer('latest', '1.1.0'), false);
 });
 
+test('demoState: three fresh months, valid data, cafe limit near 85%', () => {
+  for (const today of ['2026-12-01', '2026-12-06', '2027-02-28', '2028-03-31']) {
+    const s = C.demoState(today), ids = new Set(s.categories.map(c => c.id));
+    const from = C.addDays(today, -95);
+    assert.ok(s.tx.length > 40, today);
+    for (const t of s.tx) {
+      assert.ok(t.date <= today && t.date >= from, t.date + ' ' + today);
+      assert.ok(Number.isInteger(t.amount) && t.amount > 0);
+      assert.ok(ids.has(t.categoryId));
+    }
+    const p = C.periodOf(today, 1), st = C.limitsStatus(s.categories, C.summarize(s.tx, p), today, p);
+    const cafe = st.find(x => x.id === 'c-cafe');
+    assert.ok(cafe && cafe.warn, today + ' ' + JSON.stringify(cafe));
+    // есть что оплатить в ближайшие дни
+    assert.ok(C.dueRecurring(s.recurring, s.tx, today, 7).length >= 1, today);
+    const back = C.parseImport(JSON.stringify(C.exportData(s)));
+    eq([back.tx.length, back.recurring.length], [s.tx.length, s.recurring.length]);
+  }
+});
+
 test('version is the same in index.html, package.json and the APK', () => {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
   const ui = html.match(/VERSION = '([^']+)'/)[1];
